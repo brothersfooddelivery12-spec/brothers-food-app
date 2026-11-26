@@ -1,4 +1,4 @@
-import { api } from "./http-client"
+import api from "./api-client"
 
 export interface UserAddress {
     id: string

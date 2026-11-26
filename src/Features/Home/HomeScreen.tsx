@@ -26,8 +26,9 @@ import { router } from "expo-router"
 import LottieView from 'lottie-react-native'
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Alert, FlatList, Linking, NativeScrollEvent, NativeSyntheticEvent, Platform, ScrollView, StatusBar, Text, TouchableOpacity, useWindowDimensions, View } from "react-native"
+import { RefreshControl } from 'react-native-gesture-handler'
 import Animated, { FadeInDown, FadeInUp, FadeOutUp } from 'react-native-reanimated'
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { Advertisement, Category, getAdvertisements, getCategories, getNearbyRestaurants, getPopularMenu, getPopularRestaurants, getUserProfile, NearbyRestaurant, PopularMenu, PopularRestaurant } from '../../Services/api-service'
 import { addMenuItemToFavorites, addRestaurantToFavorites, getFavoriteMenuItems, getFavoriteRestaurants, removeMenuItemFromFavorites, removeRestaurantFromFavorites } from '../../Services/favorite-service'
@@ -46,7 +47,6 @@ export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(r
 export type LocationPermissionState = "checking" | "granted" | "denied" | "services-disabled"
 
 export default function HomeScreen() {
-    const insets = useSafeAreaInsets()
     const { height: screenHeight } = useWindowDimensions()
     const preventDoublePress = usePreventDoublePress()
     const {showToast} = useToast()
@@ -615,10 +615,13 @@ export default function HomeScreen() {
     },[])
 
     const [loadingHome, setLoadingHome] = useState(true)
+    const [refreshing, setRefreshing] = useState(false)
 
-    const fetchHomeData = useCallback(async (latitude: number, longitude: number) => {
+    const fetchHomeData = useCallback(async (latitude: number, longitude: number, isRefresh = false) => {
         try {
-            setLoadingHome(true)
+            if (!isRefresh) {
+                setLoadingHome(true)
+            }
 
             setAdvertisements([])
             setCategories([])
@@ -672,7 +675,9 @@ export default function HomeScreen() {
         } catch (error) {
             console.log("Home fetch error:", error)
 
-            setLoadingHome(false)
+            if (!isRefresh) {
+                setLoadingHome(false)
+            }
         }
     },
     [
@@ -681,6 +686,37 @@ export default function HomeScreen() {
         fetchNearbyRestaurants,
         fetchPopularMenu,
         fetchPopularRestaurants
+    ])
+
+    const handleRefresh = useCallback(async () => {
+        if (!location || refreshing || loadingHome) {
+            return
+        }
+
+        try {
+            setRefreshing(true)
+
+            await Promise.allSettled([
+                fetchHomeData(
+                    location.latitude,
+                    location.longitude
+                ),
+                syncFavourites(
+                    location.latitude,
+                    location.longitude
+                ),
+                fetchUserProfile()
+            ])
+        } finally {
+            setRefreshing(false)
+        }
+    }, [
+        location,
+        refreshing,
+        loadingHome,
+        fetchHomeData,
+        syncFavourites,
+        fetchUserProfile
     ])
 
     useEffect(() => {
@@ -1076,6 +1112,15 @@ export default function HomeScreen() {
                         nestedScrollEnabled
                         onScroll={handleScroll}
                         showsVerticalScrollIndicator={false}
+                        refreshControl={
+                            <RefreshControl
+                                refreshing={refreshing}
+                                onRefresh={handleRefresh}
+                                tintColor={COLORS.primaryColor}
+                                colors={[COLORS.primaryColor]}
+                                progressBackgroundColor={COLORS.secondaryBackgroundColor}
+                            />
+                        }
                         contentContainerStyle={{
                             flexGrow: 1,
                             paddingHorizontal: scale(14),

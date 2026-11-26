@@ -9,7 +9,6 @@ import HeartIcon from '@/assets/icon/FavouriteIconOutline.svg'
 import FoodIcon from '@/assets/icon/FoodIcon.svg'
 import HelpCircleIcon from '@/assets/icon/HelpCircleIcon.svg'
 import InformationCircleIcon from '@/assets/icon/InformationCircleIcon.svg'
-import LanguagesIcon from '@/assets/icon/LanguagesIcon.svg'
 import LocationIcon from '@/assets/icon/LocationIcon2.svg'
 import LogoutIcon from '@/assets/icon/LogoutIcon.svg'
 import MedalIcon from '@/assets/icon/MedalIcon.svg'
@@ -27,6 +26,7 @@ import WalletFilledIcon from '@/assets/icon/WalletFilledIcon.svg'
 import ToggleSwitch from '@/components/ToggleSwitch'
 import { COLORS } from '@/constant/colors'
 import { getMyRewardAccount, RewardAccount } from '@/Services/api-service'
+import { logoutUser } from '@/Services/logout-service'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { measureApi } from '@/utils/measureApiRes'
 import { Image } from "expo-image"
@@ -244,8 +244,6 @@ export default function ProfileScreen() {
         }, [])
     )
 
-    const logout = useAuthStore((state) => state.logout)
-
     const handleLogout = async () => {
         if (accountActionLoading) {
             return
@@ -254,7 +252,7 @@ export default function ProfileScreen() {
         try {
             setAccountActionLoading(true)
 
-            await logout()
+            await logoutUser()
 
             setAccountAction(null)
 
@@ -836,16 +834,16 @@ export default function ProfileScreen() {
                                 </TouchableOpacity>
                             </View>
 
-                            <View
+                            {/* <View
                                 style={{
                                     backgroundColor: hexToRgba(COLORS.primaryTextColor, 0.1),
                                     height: 0.7,
                                     marginVertical: verticalScale(12),
                                     marginHorizontal: moderateScale(6)
                                 }}
-                            />
+                            /> */}
 
-                            <View
+                            {/* <View
                                 ref={(ref) => {
                                     menuRefs.current.language = ref
                                 }}
@@ -892,7 +890,7 @@ export default function ProfileScreen() {
 
                                     <ArrowRightIcon width={moderateScale(18)} height={moderateScale(18)} color={hexToRgba(COLORS.primaryTextColor, 0.75)} strokeWidth={2} />
                                 </TouchableOpacity>
-                            </View>
+                            </View> */}
                         </View>
 
                         <Text

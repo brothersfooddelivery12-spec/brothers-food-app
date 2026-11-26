@@ -9,6 +9,7 @@ import { router, useFocusEffect } from "expo-router"
 import LottieView from "lottie-react-native"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { StatusBar, Text, useWindowDimensions, View } from "react-native"
+import { RefreshControl } from 'react-native-gesture-handler'
 import Animated, { Extrapolation, interpolate, scrollTo, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated"
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
@@ -199,6 +200,36 @@ export default function OrdersScreen() {
         }
     }, [])
     
+    const [refreshing, setRefreshing] = useState(false)
+
+    const handleRefresh = useCallback(async () => {
+        if (refreshing || loadingOrders || loadingMore) {
+            return
+        }
+
+        const status: OrderListStatus = activeTab === "active orders"
+            ? "ACTIVE"
+            : "PAST"
+
+        if (requestInProgressRef.current[status]) {
+            return
+        }
+
+        try {
+            setRefreshing(true)
+
+            await fetchOrdersByTab(activeTab, true)
+        } finally {
+            setRefreshing(false)
+        }
+    }, [
+        activeTab,
+        refreshing,
+        loadingOrders,
+        loadingMore,
+        fetchOrdersByTab
+    ])
+
     useFocusEffect(
         useCallback(() => {
             fetchOrdersByTab(activeTab, true)
@@ -531,6 +562,15 @@ export default function OrdersScreen() {
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="none"
                 showsVerticalScrollIndicator={false}
+                refreshControl={
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={handleRefresh}
+                        tintColor={COLORS.primaryColor}
+                        colors={[COLORS.primaryColor]}
+                        progressBackgroundColor={COLORS.secondaryBackgroundColor}
+                    />
+                }
                 contentContainerStyle={{
                     paddingHorizontal: scale(14),
                     paddingTop: titleHeight + searchBarHeight,

@@ -145,7 +145,7 @@ export default function BrothersPlusScreen(){
             )
 
             if (defaultPlan) {
-                setSelectedPlanId(defaultPlan.id)
+                setSelectedPlanId(defaultPlan?.id ?? null)
             }
         } catch (error: any) {
             console.log("Membership plans error:", error)
@@ -250,16 +250,13 @@ export default function BrothersPlusScreen(){
         BHAICHARA_PLUS_VIP: 2
     }
 
-    const currentMembershipCode: MembershipCode =
-        myMembership?.membership.status === "ACTIVE"
-            ? myMembership.plan.code
-            : "BASIC"
+    const hasActiveMembership = myMembership?.membership?.status === "ACTIVE"
 
-    const hasActiveMembership =myMembership?.membership?.status === "ACTIVE"
+    const currentMembershipCode: MembershipCode = hasActiveMembership
+        ? myMembership?.plan?.code ?? "BASIC"
+        : "BASIC"
 
-    const currentMembershipLevel = hasActiveMembership
-        ? MEMBERSHIP_LEVEL[myMembership.plan.code]
-        : 0
+    const currentMembershipLevel = MEMBERSHIP_LEVEL[currentMembershipCode]
     
     return(
         <SafeAreaView
@@ -783,7 +780,7 @@ export default function BrothersPlusScreen(){
                                                 <TouchableOpacity
                                                     activeOpacity={0.95}
                                                     onPress={() => {
-                                                        if(!canUpgrade) {
+                                                        if (!canUpgrade && !canSelect) {
                                                             return
                                                         }
                                                         

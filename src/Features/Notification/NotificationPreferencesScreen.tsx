@@ -254,7 +254,7 @@ export default function NotificationPreferencesScreen(){
                 style={{
                     paddingHorizontal: scale(14),
                     marginTop: verticalScale(12),
-                    marginBottom: verticalScale(12),
+                    marginBottom: verticalScale(8),
                     gap: scale(8)
                 }}
             >
@@ -305,7 +305,7 @@ export default function NotificationPreferencesScreen(){
                 showsVerticalScrollIndicator={false}
             >
                 <Text
-                    className="font-semibold mt-4"
+                    className="font-semibold mt-2"
                     style={{
                         fontSize: moderateScale(15),
                         color: COLORS.primaryTextColor
@@ -334,7 +334,7 @@ export default function NotificationPreferencesScreen(){
                     onToggle={handleOfferToggle}
                 />
 
-                <Text
+                {/* <Text
                     className="font-semibold mt-4"
                     style={{
                         fontSize: moderateScale(15),
@@ -347,7 +347,7 @@ export default function NotificationPreferencesScreen(){
                 <NotificationPreferenceCard
                     items={accountPreferences}
                     onToggle={handleAccountToggle}
-                />
+                /> */}
 
                 <Text
                     className="font-semibold mt-4"
@@ -364,7 +364,7 @@ export default function NotificationPreferencesScreen(){
                     onToggle={handleReminderToggle}
                 />
 
-                <Text
+                {/* <Text
                     className="font-semibold mt-4"
                     style={{
                         fontSize: moderateScale(15),
@@ -377,7 +377,7 @@ export default function NotificationPreferencesScreen(){
                 <NotificationPreferenceCard
                     items={communicationPreferences}
                     onToggle={handleCommunicationToggle}
-                />
+                /> */}
 
                 <NotificationScheduleCard
                     enabled={doNotDisturb}

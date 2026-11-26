@@ -751,7 +751,7 @@ export default function BrothersWalletScreen(){
                             </View>
                         </View>
 
-                        <View
+                        {/* <View
                             className="px-4 py-4 justify-center"
                             style={{
                                 backgroundColor: COLORS.primaryColor,
@@ -930,11 +930,11 @@ export default function BrothersWalletScreen(){
                                     </Text>
                                 </View>
                             </View>
-                        </View>
+                        </View> */}
 
                         <View
                             className="flex-row items-center w-full"
-                            style={{ marginTop: verticalScale(14) }}
+                            style={{ marginTop: verticalScale(18) }}
                         >
                             <Text
                                 className="font-semibold flex-1"

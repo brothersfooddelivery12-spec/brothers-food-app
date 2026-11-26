@@ -11,6 +11,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "googleServicesFile": "./google-services.json",
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/Brand_Logo.png",
@@ -26,7 +27,7 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "@react-native-google-signin/google-signin",
+      "@react-native-google-signin/google-signin/app.plugin.js",
       [
         "expo-splash-screen",
         {
@@ -48,7 +49,14 @@
           "locationWhenInUsePermission": "Allow Brothers Food Delivery to access your location."
         }
       ],
-      "@maplibre/maplibre-react-native"
+      "@maplibre/maplibre-react-native/app.plugin.js",
+      "@react-native-firebase/app/app.plugin.js",
+      [
+        "@react-native-firebase/messaging/app.plugin.js",
+        {
+          "installationIdEnabled": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
