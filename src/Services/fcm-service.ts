@@ -21,7 +21,6 @@ const DEVICE_ID_STORAGE_KEY = "@brothers_notification_device_id"
 let unsubscribeTokenRefresh: (() => void) | null = null
 let initializationPromise: Promise<boolean> | null = null
 
-// Get native messaging instance only when needed.
 const getMessagingInstance = () => getMessaging()
 
 type DeviceType = "ANDROID" | "IOS"
@@ -32,7 +31,7 @@ const getDeviceType = (): DeviceType | null => {
     return null
 }
 
-// Get stored FCM token.
+// Get stored FCM token
 export const getCurrentFCMToken = async (): Promise<string | null> => {
     try {
         return await AsyncStorage.getItem(FCM_TOKEN_STORAGE_KEY)
@@ -42,7 +41,7 @@ export const getCurrentFCMToken = async (): Promise<string | null> => {
     }
 }
 
-// Get backend device ID.
+// Get backend device ID
 export const getNotificationDeviceId = async (): Promise<string | null> => {
     try {
         return await AsyncStorage.getItem(DEVICE_ID_STORAGE_KEY)
@@ -52,7 +51,7 @@ export const getNotificationDeviceId = async (): Promise<string | null> => {
     }
 }
 
-// Request notification permission.
+// Request notification permission
 export const requestFCMPermission = async (): Promise<boolean> => {
     try {
         const current = await Notifications.getPermissionsAsync()
@@ -70,7 +69,7 @@ export const requestFCMPermission = async (): Promise<boolean> => {
     }
 }
 
-// Register actual FCM token with FastAPI backend.
+// Register FCM token with FastAPI
 export const registerFCMTokenWithBackend = async (fcmToken: string): Promise<boolean> => {
     try {
         const deviceType = getDeviceType()
@@ -80,22 +79,18 @@ export const registerFCMTokenWithBackend = async (fcmToken: string): Promise<boo
             return false
         }
 
-        // Check whether this token is already registered.
-        const storedValues = await AsyncStorage.multiGet([
-            FCM_TOKEN_STORAGE_KEY,
-            DEVICE_ID_STORAGE_KEY,
+        const [storedToken, storedDeviceId] = await Promise.all([
+            getCurrentFCMToken(),
+            getNotificationDeviceId(),
         ])
 
-        const storedToken = storedValues[0][1]
-        const storedDeviceId = storedValues[1][1]
-
-        // Skip backend registration if nothing has changed.
+        // Skip registration if token is unchanged and backend ID exists
         if (storedToken === fcmToken && storedDeviceId) {
-            console.log("[FCM] Token already registered. Skipping API call.")
+            console.log("[FCM] Token already registered")
             return true
         }
 
-        console.log("[FCM] New or changed token. Registering with backend.")
+        console.log("[FCM] Registering token with backend")
 
         const response = await notificationAPI.registerDevice({
             fcm_token: fcmToken,
@@ -107,14 +102,14 @@ export const registerFCMTokenWithBackend = async (fcmToken: string): Promise<boo
             response?.data ??
             response
 
-        const deviceId = deviceData?.id
+        const deviceId = deviceData?.id ?? deviceData?.device_id
 
         if (!deviceId) {
             console.log("[FCM] Backend device ID missing:", response)
             return false
         }
 
-        // Save only after successful backend registration.
+        // Save after successful backend registration
         await AsyncStorage.multiSet([
             [FCM_TOKEN_STORAGE_KEY, fcmToken],
             [DEVICE_ID_STORAGE_KEY, String(deviceId)],
@@ -134,8 +129,8 @@ export const registerFCMTokenWithBackend = async (fcmToken: string): Promise<boo
     }
 }
 
-// Listen for FCM token refresh.
-export const listenForFCMTokenRefresh = () => {
+// Listen for FCM token refresh
+export const listenForFCMTokenRefresh = (): void => {
     unsubscribeTokenRefresh?.()
 
     const messaging = getMessagingInstance()
@@ -145,14 +140,16 @@ export const listenForFCMTokenRefresh = () => {
         async newToken => {
             console.log("[FCM] Token refreshed")
 
-            await registerFCMTokenWithBackend(newToken)
+            const registered = await registerFCMTokenWithBackend(newToken)
+
+            if (!registered) {
+                console.log("[FCM] Refreshed token registration failed")
+            }
         }
     )
-
-    return unsubscribeTokenRefresh
 }
 
-// Initialize FCM.
+// Initialize FCM
 const initializeFCMInternal = async (): Promise<boolean> => {
     try {
         if (Platform.OS !== "android" && Platform.OS !== "ios") {
@@ -160,42 +157,43 @@ const initializeFCMInternal = async (): Promise<boolean> => {
             return false
         }
 
-        const messaging = getMessagingInstance()
-
-        // Create Android notification channels.
+        // Create Android notification channels
         await createNotificationChannels()
 
-        // Request notification permission.
+        // Request notification permission
         const permissionGranted = await requestFCMPermission()
-        console.log("[FCM] Permission Granted:", permissionGranted)
+
+        console.log("[FCM] Permission granted:", permissionGranted)
 
         if (!permissionGranted) {
             console.log("[FCM] Notification permission denied")
             return false
         }
 
-        // iOS requires remote message registration.
+        const messaging = getMessagingInstance()
+
+        // Register iOS device for remote messages
         if (Platform.OS === "ios") {
             await registerDeviceForRemoteMessages(messaging)
         }
 
-        // Listen before fetching the current token.
+        // Attach token refresh listener
         listenForFCMTokenRefresh()
 
-        // Get the actual FCM registration token.
-        const fcmToken = await getToken(messaging)
+        // Get current native FCM token
+        const currentToken = await getToken(messaging)
+        console.log("[FCM] Token:", currentToken)
 
-        console.log("[FCM] Token:", fcmToken)
-
-        if (!fcmToken) {
+        if (!currentToken) {
             console.log("[FCM] FCM token unavailable")
             cleanupFCMListeners()
             return false
         }
 
-        console.log("[FCM] FCM token obtained")
+        console.log("[FCM] Current FCM token obtained")
 
-        const registered = await registerFCMTokenWithBackend(fcmToken)
+        // Compare and register with backend only if required
+        const registered = await registerFCMTokenWithBackend(currentToken)
 
         if (!registered) {
             console.log("[FCM] Backend registration unsuccessful")
@@ -214,7 +212,7 @@ const initializeFCMInternal = async (): Promise<boolean> => {
     }
 }
 
-// Prevent simultaneous initialization.
+// Prevent simultaneous initialization
 export const initializeFCM = (): Promise<boolean> => {
     if (initializationPromise) {
         return initializationPromise
@@ -227,22 +225,14 @@ export const initializeFCM = (): Promise<boolean> => {
     return initializationPromise
 }
 
-// Unregister device from backend during logout.
+// Unregister device during logout
 export const unregisterFCMDevice = async (): Promise<boolean> => {
     try {
         const deviceId = await getNotificationDeviceId()
 
-        if (!deviceId) {
-            console.log("[FCM] No stored backend device ID")
-
-            await AsyncStorage.removeItem(FCM_TOKEN_STORAGE_KEY)
-
-            cleanupFCMListeners()
-
-            return true
+        if (deviceId) {
+            await notificationAPI.unregisterDevice(deviceId)
         }
-
-        await notificationAPI.unregisterDevice(deviceId)
 
         await AsyncStorage.multiRemove([
             FCM_TOKEN_STORAGE_KEY,
@@ -264,9 +254,8 @@ export const unregisterFCMDevice = async (): Promise<boolean> => {
     }
 }
 
-// Remove token refresh listener.
-export const cleanupFCMListeners = () => {
+// Remove token refresh listener
+export const cleanupFCMListeners = (): void => {
     unsubscribeTokenRefresh?.()
-
     unsubscribeTokenRefresh = null
 }

@@ -56,7 +56,9 @@
         {
           "installationIdEnabled": false
         }
-      ]
+      ],
+      "expo-image",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,

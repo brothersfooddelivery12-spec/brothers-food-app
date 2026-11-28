@@ -1,5 +1,13 @@
 import api from "./api-client"
 
+export interface AddressInstructions {
+    note: string
+    dont_ring_bell: boolean
+    call_before_delivery: boolean
+    leave_at_gate: boolean
+    hand_to_me: boolean
+}
+
 export interface UserAddress {
     id: string
     user_id: string
@@ -19,6 +27,8 @@ export interface UserAddress {
     longitude: number
 
     is_default: boolean
+
+    instructions: AddressInstructions | null;
 
     created_at: string
     updated_at: string
@@ -91,4 +101,15 @@ export const deleteAddress = (addressId: string) => {
 
 export const setDefaultAddress = (addressId: string) => {
     return api.patch(`/user/me/address/${addressId}/default`)
+}
+
+export interface UpdateAddressInstructionsRequest {
+    address_id: string
+    instructions: AddressInstructions
+}
+
+export const updateAddressInstructions = (
+    req: UpdateAddressInstructionsRequest
+) => {
+    return api.put("/user/me/address/instructions", req)
 }

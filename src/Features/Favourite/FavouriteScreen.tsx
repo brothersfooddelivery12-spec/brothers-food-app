@@ -6,10 +6,11 @@ import { useFavouriteStore } from '@/Stores/favourite-store'
 import { useLocationStore } from '@/Stores/locationStore'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { measureApi } from '@/utils/measureApiRes'
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import LottieView from 'lottie-react-native'
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { StatusBar, Text, useWindowDimensions, View } from "react-native"
+import { RefreshControl } from 'react-native-gesture-handler'
 import Animated, { Extrapolation, interpolate, scrollTo, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated"
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
@@ -38,6 +39,9 @@ export default function FavouritesScreen() {
     const [favRestaurants, setFavRestaurants] = useState<FavRestaurant[]>([])
     const [favFoods, setFavFoods] = useState<FavFood[]>([])
     const [loadingFavourites, setLoadingFavourites] = useState(true)
+    const [refreshing, setRefreshing] = useState(false)
+
+    const isFetchingRef = useRef(false)
 
     type FavouriteItem = FavRestaurant | FavFood
 
@@ -48,68 +52,80 @@ export default function FavouritesScreen() {
     const fetchFavouritesByTab = useCallback(async (
         tab: "restaurants" | "food",
         latitude: number,
-        longitude: number
+        longitude: number,
+        isRefresh = false
     ) => {
+        if (isFetchingRef.current) return
+
+        isFetchingRef.current = true
+
         try {
-            setLoadingFavourites(true)
+            if (isRefresh) {
+                setRefreshing(true)
+            } else {
+                setLoadingFavourites(true)
+            }
 
             if (tab === "restaurants") {
                 const res = await measureApi(
                     "Favourite Restaurants",
-                    () =>
-                        getFavoriteRestaurants(
-                            latitude,
-                            longitude
-                        )
+                    () => getFavoriteRestaurants(latitude, longitude)
                 )
 
                 if (!res.data.success) {
-                    showToast(res.data.message || "Unable to fetch favourite restaurants", "warning")
-
+                    showToast(
+                        res.data.message || "Unable to fetch favourite restaurants",
+                        "warning"
+                    )
                     return
                 }
 
                 const data = res.data.data ?? []
 
-                console.log("FAVOURITE RESTAURANTS:", data)
-
-                const mapped = data.map((item: FavoriteRestaurantResponse) => mapFavoriteRestaurant(item))
+                const mapped = data.map(
+                    (item: FavoriteRestaurantResponse) =>
+                        mapFavoriteRestaurant(item)
+                )
 
                 setFavRestaurants(mapped)
+            } else {
+                const res = await measureApi(
+                    "Favourite Foods",
+                    () => getFavoriteMenuItems(latitude, longitude)
+                )
 
-                return
-            }
-
-            const res = await measureApi(
-                "Favourite Foods",
-                () =>
-                    getFavoriteMenuItems(
-                        latitude,
-                        longitude
+                if (!res.data.success) {
+                    showToast(
+                        res.data.message || "Unable to fetch favourite foods",
+                        "warning"
                     )
-            )
+                    return
+                }
 
-            if (!res.data.success) {
-                showToast(res.data.message || "Unable to fetch favourite foods", "warning")
+                const data = res.data.data ?? []
 
-                return
+                const mapped = data.map(
+                    (item: FavoriteMenuItemResponse) =>
+                        mapFavoriteMenuItem(item)
+                )
+
+                setFavFoods(mapped)
             }
-
-            const data = res.data.data ?? []
-
-            console.log("FAVOURITE FOODS:", data)
-
-            const mapped = data.map((item: FavoriteMenuItemResponse) => mapFavoriteMenuItem(item))
-
-            setFavFoods(mapped)
         } catch (error: any) {
             console.log("Fetch favourites error:", error)
 
-            showToast(error?.response?.data ?.message || error?.message || "Unable to fetch favourites", "warning")
+            showToast(
+                error?.response?.data?.message ||
+                error?.message ||
+                "Unable to fetch favourites",
+                "warning"
+            )
         } finally {
+            isFetchingRef.current = false
             setLoadingFavourites(false)
+            setRefreshing(false)
         }
-    },[])
+    }, [])
 
     const mapFavoriteRestaurant = (item: FavoriteRestaurantResponse): FavRestaurant => ({
         id: item.id,
@@ -152,19 +168,54 @@ export default function FavouritesScreen() {
         }
     }
 
-    useFocusEffect(
-        useCallback(() => {
-            if (!location) {
-                return
-            }
+    useEffect(() => {
+        if (!location) {
+            return
+        }
 
-            fetchFavouritesByTab(
-                activeTab,
-                location.latitude,
-                location.longitude
+        scrollY.value = 0
+        
+        requestAnimationFrame(() => {
+            scrollTo(animatedRef, 0, 0, false)
+        })
+
+        fetchFavouritesByTab(
+            activeTab,
+            location.latitude,
+            location.longitude
+        )
+    }, [activeTab, location, fetchFavouritesByTab])
+
+    const filteredFavouriteData = useMemo<FavouriteItem[]>(() => {
+        const query = debouncedSearch.trim().toLowerCase()
+
+        if (!query) return favouriteData
+
+        if (activeTab === "restaurants") {
+            return (favouriteData as FavRestaurant[]).filter(restaurant =>
+                restaurant.name?.toLowerCase().includes(query) ||
+                restaurant.description?.toLowerCase().includes(query)
             )
-        }, [activeTab, location, fetchFavouritesByTab])
-    )
+        }
+
+        return (favouriteData as FavFood[]).filter(food =>
+            food.name?.toLowerCase().includes(query) ||
+            food.restaurant.name?.toLowerCase().includes(query) ||
+            food.description?.toLowerCase().includes(query) ||
+            food.category?.toLowerCase().includes(query)
+        )
+    }, [favouriteData, activeTab, debouncedSearch])
+    
+    const handleRefresh = useCallback(async () => {
+        if (!location || isFetchingRef.current) return
+
+        await fetchFavouritesByTab(
+            activeTab,
+            location.latitude,
+            location.longitude,
+            true
+        )
+    }, [activeTab, location, fetchFavouritesByTab])
 
     const {addRestaurant, removeRestaurant} = useFavouriteStore()
 
@@ -369,9 +420,16 @@ export default function FavouritesScreen() {
         },
         onMomentumEnd: (event) => {
             const y = event.contentOffset.y
+
             if (y > 0 && y < titleHeight) {
                 const shouldOpen = y < titleHeight / 2
-                scrollTo(animatedRef, 0, shouldOpen ? 0 : titleHeight, true)
+
+                scrollTo(
+                    animatedRef,
+                    0,
+                    shouldOpen ? 0 : titleHeight,
+                    true
+                )
             }
         },
     })
@@ -526,7 +584,13 @@ export default function FavouritesScreen() {
                     <SearchBar
                         value={search}
                         onChangeText={setsearch}
-                        placeholder="Search favourites..."
+                        placeholder={
+                            activeTab === "restaurants"
+                                ? "Search restaurants..."
+                                : "Search food or restaurant..."
+                        }
+                        showClear
+                        onClear={() => setDebouncedSearch("")}
                     />
                 </View>
             </Animated.View>
@@ -536,7 +600,7 @@ export default function FavouritesScreen() {
                 key={activeTab}
                 onScroll={scrollHandler}
                 scrollEventThrottle={16}
-                data={loadingFavourites ? [] : favouriteData}
+                data={loadingFavourites ? [] : filteredFavouriteData}
                 numColumns={activeTab === "restaurants" ? 1 : 2}
                 keyExtractor={(item) => item.id.toString()}
                 renderItem={renderFavouriteItem}
@@ -544,11 +608,21 @@ export default function FavouritesScreen() {
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="none"
+                refreshControl={
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={handleRefresh}
+                        progressViewOffset={searchBarHeight + verticalScale(25)}
+                        tintColor={COLORS.primaryColor}
+                        colors={[COLORS.primaryColor]}
+                        progressBackgroundColor={COLORS.secondaryBackgroundColor}
+                    />
+                }
                 contentContainerStyle={{
                     paddingHorizontal: scale(14),
                     paddingTop: titleHeight + searchBarHeight,
                     paddingBottom: verticalScale(88),
-                    flexGrow: favouriteData.length === 0 ? 1 : undefined
+                    flexGrow: 1
                 }}
                 ListEmptyComponent={
                     !loadingFavourites ? (
@@ -586,9 +660,11 @@ export default function FavouritesScreen() {
                                         marginTop: verticalScale(8)
                                     }}
                                 >
-                                    {activeTab === "restaurants"
-                                        ? "No Favourite Restaurants"
-                                        : "No Favourite Foods"
+                                    {debouncedSearch.trim()
+                                        ? "No Favourites Found"
+                                        : activeTab === "restaurants"
+                                            ? "No Favourite Restaurants"
+                                            : "No Favourite Foods"
                                     }
                                 </Text>
 
@@ -600,9 +676,11 @@ export default function FavouritesScreen() {
                                         marginTop: verticalScale(3)
                                     }}
                                 >
-                                    {activeTab === "restaurants"
-                                        ? "Restaurants you save will appear here."
-                                        : "Food items you save will appear here."
+                                    {debouncedSearch.trim()
+                                        ? `No results found for "${debouncedSearch}". Try another search.`
+                                        : activeTab === "restaurants"
+                                            ? "Restaurants you save will appear here."
+                                            : "Food items you save will appear here."
                                     }
                                 </Text>
                             </View>
@@ -695,7 +773,11 @@ export default function FavouritesScreen() {
                             </View>
                         </View>
 
-                        <FavouriteTabs activeTab={activeTab} onChange={setActiveTab} />
+                        <FavouriteTabs activeTab={activeTab} onChange={(tab) => {
+                            setActiveTab(tab)
+                            setsearch("")
+                            setDebouncedSearch("")
+                        }} />
 
                         {loadingFavourites && (
                             <View

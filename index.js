@@ -1,28 +1,18 @@
-import notifee, { EventType } from "@notifee/react-native"
-import AsyncStorage from "@react-native-async-storage/async-storage"
-import messaging from "@react-native-firebase/messaging"
+import { getApp } from "@react-native-firebase/app"
+import {
+    getMessaging,
+    setBackgroundMessageHandler,
+} from "@react-native-firebase/messaging"
 
-messaging().setBackgroundMessageHandler(
-    async remoteMessage => {
-        console.log("[FCM] Background:", remoteMessage.data)
-    }
-)
+const messaging = getMessaging(getApp())
 
-notifee.onBackgroundEvent(
-    async ({ type, detail }) => {
+setBackgroundMessageHandler(messaging, async remoteMessage => {
+    console.log("[FCM] Background:", remoteMessage.data)
+    console.log("[FCM] Notification:", remoteMessage.notification)
 
-        if (type === EventType.PRESS) {
-
-            const data = detail.notification?.data
-
-            if (data) {
-                await AsyncStorage.setItem(
-                    "pending_notification_navigation",
-                    JSON.stringify(data)
-                )
-            }
-        }
-    }
-)
+    // Android automatically displays notification payloads
+    // when the app is in the background.
+})
 
 import "expo-router/entry"
+

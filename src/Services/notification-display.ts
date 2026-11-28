@@ -1,5 +1,5 @@
-import notifee, { AndroidImportance, AndroidVisibility } from "@notifee/react-native";
-import type { RemoteMessage } from "@react-native-firebase/messaging";
+import type { RemoteMessage } from "@react-native-firebase/messaging"
+import * as Notifications from "expo-notifications"
 
 export const getChannelId = (type?: string): string => {
     switch (type) {
@@ -8,35 +8,33 @@ export const getChannelId = (type?: string): string => {
         case "ORDER_OUT_FOR_DELIVERY":
         case "ORDER_DELIVERED":
         case "ORDER_REFUNDED":
-            return "order_updates";
+            return "order_updates"
 
         case "COUPON_AVAILABLE":
         case "FESTIVAL_OFFER":
         case "NEW_RESTAURANT":
         case "FLASH_SALE":
         case "REWARD_RECEIVED":
-            return "promotions";
+            return "promotions"
 
         case "LOGIN_ACTIVITY":
         case "SECURITY_ALERT":
         case "PASSWORD_CHANGED":
         case "PAYMENT_SUCCESS":
-            return "account_alerts";
+            return "account_alerts"
 
         case "CHECKOUT_REMINDER":
         case "RATE_ORDER":
         case "REORDER_REMINDER":
         case "FAVORITE_UPDATE":
-            return "reminders";
+            return "reminders"
 
         default:
-            return "general";
+            return "general"
     }
 }
 
-const normalizeNotificationData = (
-    data?: { [key: string]: string | object | number | boolean | undefined }
-): Record<string, string> => {
+const normalizeNotificationData = (data?: Record<string, unknown>): Record<string, string> => {
     if (!data) return {}
 
     return Object.entries(data).reduce<Record<string, string>>(
@@ -57,42 +55,36 @@ const normalizeNotificationData = (
 export const displayNotification = async (remoteMessage: RemoteMessage): Promise<void> => {
     try {
         const data = normalizeNotificationData(remoteMessage.data)
-        const title = remoteMessage.notification?.title || data.title || "Brothers Food Delivery"
-        const body = remoteMessage.notification?.body || data.body || "You have a new notification"
+
+        const title = remoteMessage.notification?.title ||
+            data.title || "Brothers Food Delivery"
+
+        const body = remoteMessage.notification?.body ||
+            data.body || "You have a new notification"
+
         const type = data.type || "GENERAL"
         const channelId = getChannelId(type)
-        const notificationId = remoteMessage.messageId || `notification-${Date.now()}`
 
-        await notifee.displayNotification({
-            id: notificationId,
-
-            title,
-            body,
-
-            data: {
-                ...data,
-                type,
-            },
-
-            android: {
-                channelId,
-
-                importance: AndroidImportance.HIGH,
-
-                visibility: AndroidVisibility.PUBLIC,
-
-                smallIcon: "ic_notification",
-
-                pressAction: {
-                    id: "default",
+        await Notifications.scheduleNotificationAsync({
+            content: {
+                title,
+                body,
+                data: {
+                    ...data,
+                    type,
                 },
+                sound: true,
             },
 
-            ios: {
-                sound: "default",
+            trigger: {
+                type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+                seconds: 1,
+                channelId,
             },
         })
+
+        console.log("[NOTIFICATION] Foreground notification displayed")
     } catch (error) {
-        console.log("[Notification] Display error:", error)
+        console.log("[NOTIFICATION] Display error:", error)
     }
 }

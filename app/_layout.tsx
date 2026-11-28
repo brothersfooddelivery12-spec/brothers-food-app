@@ -16,6 +16,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { KeyboardProvider } from "react-native-keyboard-controller"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 
+import "@/Services/notification-config"
 import "../global.css"
 
 SplashScreen.preventAutoHideAsync().catch(() => {})

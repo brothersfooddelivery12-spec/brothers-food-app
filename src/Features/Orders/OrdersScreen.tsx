@@ -3,11 +3,12 @@ import SearchBar from "@/components/SearchBar"
 import { COLORS } from '@/constant/colors'
 import { cancelOrder, getOrderById, getUserOrders, OrderListItem, OrderListStatus } from "@/Services/api-service"
 import { hideLoader, showLoader } from '@/Services/loader-service'
+import { formatOrderId } from '@/utils/formatOrderID'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { measureApi } from '@/utils/measureApiRes'
-import { router, useFocusEffect } from "expo-router"
+import { router } from "expo-router"
 import LottieView from "lottie-react-native"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { StatusBar, Text, useWindowDimensions, View } from "react-native"
 import { RefreshControl } from 'react-native-gesture-handler'
 import Animated, { Extrapolation, interpolate, scrollTo, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated"
@@ -59,7 +60,8 @@ export default function OrdersScreen() {
 
     const fetchOrdersByTab = useCallback(async (
         tab: "active orders" | "past orders",
-        reset = false
+        reset = false,
+        isRefresh = false
     ) => {
         const status: OrderListStatus = tab === "active orders"
             ? "ACTIVE"
@@ -74,10 +76,7 @@ export default function OrdersScreen() {
             ? activeHasMoreRef.current
             : pastHasMoreRef.current
 
-        if (!reset && !hasMore) {
-            console.log(`No more ${status} orders to fetch`)
-            return
-        }
+        if (!reset && !hasMore) return
 
         const offset = reset
             ? 0
@@ -85,40 +84,26 @@ export default function OrdersScreen() {
                 ? activeOffsetRef.current
                 : pastOffsetRef.current
 
-        console.log("Fetching orders:", {
-            tab,
-            status,
-            reset,
-            offset,
-            limit: PAGE_SIZE
-        })
-
         try {
             requestInProgressRef.current[status] = true
 
-            if (reset) {
+            if (reset && !isRefresh) {
                 setLoadingOrders(true)
-            } else {
+            } else if (!reset) {
                 setLoadingMore(true)
             }
 
             const res = await measureApi(
-                status === "ACTIVE"
-                    ? "Active Orders"
-                    : "Past Orders",
-                () =>
-                    getUserOrders({
-                        status,
-                        offset,
-                        limit: PAGE_SIZE
-                    })
+                status === "ACTIVE" ? "Active Orders" : "Past Orders",
+                () => getUserOrders({
+                    status,
+                    offset,
+                    limit: PAGE_SIZE
+                })
             )
-
-            console.log(`${status} API response:`, res.data)
 
             if (!res.data.success) {
                 showToast(res.data.message || "Unable to fetch orders", "warning")
-
                 return
             }
 
@@ -130,71 +115,38 @@ export default function OrdersScreen() {
                 completed: res.data.data.completed ?? 0
             })
 
-            console.log(`${status} new orders:`, newOrders)
-
-            console.log(`${status} fetched count:`, newOrders.length)
-
             const hasMore = newOrders.length === PAGE_SIZE
 
-            console.log(`${status} has more:`, hasMore)
-
             if (status === "ACTIVE") {
-                if (reset) {
-                    setActiveOrders(newOrders)
-
-                    console.log("ACTIVE orders reset:", newOrders)
-                } else {
-                    setActiveOrders(prev => {
-                        const updatedOrders = [
-                            ...prev,
-                            ...newOrders
-                        ]
-
-                        console.log("ACTIVE orders after append:", updatedOrders)
-
-                        return updatedOrders
-                    })
-                }
+                setActiveOrders(prev =>
+                    reset ? newOrders : [...prev, ...newOrders]
+                )
 
                 activeOffsetRef.current = offset + newOrders.length
-
                 activeHasMoreRef.current = hasMore
-
-                console.log("ACTIVE next offset:", activeOffsetRef.current)
             } else {
-                if (reset) {
-                    setPastOrders(newOrders)
-
-                    console.log("PAST orders reset:", newOrders)
-                } else {
-                    setPastOrders(prev => {
-                        const updatedOrders = [
-                            ...prev,
-                            ...newOrders
-                        ]
-
-                        console.log("PAST orders after append:", updatedOrders)
-
-                        return updatedOrders
-                    })
-                }
+                setPastOrders(prev =>
+                    reset ? newOrders : [...prev, ...newOrders]
+                )
 
                 pastOffsetRef.current = offset + newOrders.length
-
                 pastHasMoreRef.current = hasMore
-
-                console.log("PAST next offset:", pastOffsetRef.current)
             }
         } catch (error: any) {
             console.log("Fetch orders error:", error?.response?.data ?? error)
 
-            showToast(error?.response?.data?.message || error?.message || "Unable to fetch orders", "warning")
+            showToast(
+                error?.response?.data?.message ||
+                error?.message ||
+                "Unable to fetch orders",
+                "warning"
+            )
         } finally {
             requestInProgressRef.current[status] = false
 
-            if (reset) {
+            if (reset && !isRefresh) {
                 setLoadingOrders(false)
-            } else {
+            } else if (!reset) {
                 setLoadingMore(false)
             }
         }
@@ -203,22 +155,17 @@ export default function OrdersScreen() {
     const [refreshing, setRefreshing] = useState(false)
 
     const handleRefresh = useCallback(async () => {
-        if (refreshing || loadingOrders || loadingMore) {
-            return
-        }
+        if (refreshing || loadingOrders || loadingMore) return
 
-        const status: OrderListStatus = activeTab === "active orders"
-            ? "ACTIVE"
-            : "PAST"
+        const status: OrderListStatus =
+            activeTab === "active orders" ? "ACTIVE" : "PAST"
 
-        if (requestInProgressRef.current[status]) {
-            return
-        }
+        if (requestInProgressRef.current[status]) return
 
         try {
             setRefreshing(true)
 
-            await fetchOrdersByTab(activeTab, true)
+            await fetchOrdersByTab(activeTab, true, true)
         } finally {
             setRefreshing(false)
         }
@@ -230,19 +177,23 @@ export default function OrdersScreen() {
         fetchOrdersByTab
     ])
 
-    useFocusEffect(
-        useCallback(() => {
-            fetchOrdersByTab(activeTab, true)
-        }, [activeTab, fetchOrdersByTab])
-    )
+    useEffect(() => {
+        scrollY.value = 0
+
+        requestAnimationFrame(() => {
+            scrollTo(animatedRef, 0, 0, false)
+        })
+
+        fetchOrdersByTab(activeTab, true)
+    }, [activeTab, fetchOrdersByTab])
 
     const handleLoadMore = useCallback(() => {
-        if (loadingOrders || loadingMore) {
+        if (loadingOrders || loadingMore || debouncedSearch.trim()) {
             return
         }
 
         fetchOrdersByTab(activeTab, false)
-    }, [activeTab, loadingOrders, loadingMore, fetchOrdersByTab])
+    }, [activeTab, loadingOrders, loadingMore, debouncedSearch, fetchOrdersByTab])
 
     const horizontalPadding = scale(42)
     const gap = scale(12)
@@ -266,9 +217,16 @@ export default function OrdersScreen() {
         },
         onMomentumEnd: (event) => {
             const y = event.contentOffset.y
+
             if (y > 0 && y < titleHeight) {
                 const shouldOpen = y < titleHeight / 2
-                scrollTo(animatedRef, 0, shouldOpen ? 0 : titleHeight, true)
+
+                scrollTo(
+                    animatedRef,
+                    0,
+                    shouldOpen ? 0 : titleHeight,
+                    true
+                )
             }
         },
     })
@@ -293,6 +251,33 @@ export default function OrdersScreen() {
     }))
 
     const ordersData = activeTab === "active orders" ? activeOrders : pastOrders
+
+    const filteredOrders = useMemo(() => {
+        const query = debouncedSearch.trim().toLowerCase()
+
+        if (!query) return ordersData
+
+        return ordersData.filter(order => {
+            const restaurantName = order.restaurant_name?.toLowerCase() ?? ""
+
+            // Search using the same formatted ID displayed in the UI
+            const formattedOrderId = formatOrderId(order.id).toLowerCase()
+
+            // Also allow searching using the original raw ID
+            const rawOrderId = order.id?.toLowerCase() ?? ""
+
+            const foodItems = order.items?.some(item =>
+                item.name?.toLowerCase().includes(query)
+            ) ?? false
+
+            return (
+                restaurantName.includes(query) ||
+                formattedOrderId.includes(query) ||
+                rawOrderId.includes(query) ||
+                foodItems
+            )
+        })
+    }, [ordersData, debouncedSearch])
 
     const [cancelDialogVisible, setCancelDialogVisible] = useState(false)
     const [orderToCancel, setOrderToCancel] = useState<OrderListItem | null>(null)
@@ -545,13 +530,15 @@ export default function OrdersScreen() {
                         value={search}
                         onChangeText={setsearch}
                         placeholder="Search by restaurant, food or order ID"
+                        showClear
+                        onClear={() => setDebouncedSearch("")}
                     />
                 </View>
             </Animated.View>
 
             <Animated.FlatList
                 ref={animatedRef}
-                data={loadingOrders ? [] : ordersData}
+                data={loadingOrders ? [] : filteredOrders}
                 renderItem={renderOrder}
                 keyExtractor={(item) => item.id}
                 onScroll={scrollHandler}
@@ -566,6 +553,7 @@ export default function OrdersScreen() {
                     <RefreshControl
                         refreshing={refreshing}
                         onRefresh={handleRefresh}
+                        progressViewOffset={searchBarHeight + verticalScale(25)}
                         tintColor={COLORS.primaryColor}
                         colors={[COLORS.primaryColor]}
                         progressBackgroundColor={COLORS.secondaryBackgroundColor}
@@ -575,7 +563,7 @@ export default function OrdersScreen() {
                     paddingHorizontal: scale(14),
                     paddingTop: titleHeight + searchBarHeight,
                     paddingBottom: verticalScale(88),
-                    flexGrow: ordersData.length === 0 ? 1 : undefined
+                    flexGrow: 1
                 }}
                 ListEmptyComponent={
                     !loadingOrders ? (
@@ -613,12 +601,14 @@ export default function OrdersScreen() {
                                         marginTop: verticalScale(8)
                                     }}
                                 >
-                                    {activeTab === "active orders"
-                                        ? "No Active Orders"
-                                        : "No Past Orders"
+                                    {debouncedSearch.trim()
+                                        ? "No Orders Found"
+                                        : activeTab === "active orders"
+                                            ? "No Active Orders"
+                                            : "No Past Orders"
                                     }
                                 </Text>
-    
+
                                 <Text
                                     className="font-medium text-center"
                                     style={{
@@ -627,9 +617,11 @@ export default function OrdersScreen() {
                                         marginTop: verticalScale(3)
                                     }}
                                 >
-                                    {activeTab === "active orders"
-                                        ? "You don't have any active orders right now."
-                                        : "Your completed and cancelled orders will appear here."
+                                    {debouncedSearch.trim()
+                                        ? `No orders match "${debouncedSearch}". Try another search.`
+                                        : activeTab === "active orders"
+                                            ? "You don't have any active orders right now."
+                                            : "Your completed and cancelled orders will appear here."
                                     }
                                 </Text>
                             </View>
@@ -736,7 +728,11 @@ export default function OrdersScreen() {
                             </View>
                         </View>
 
-                        <OrdersTabs activeTab={activeTab} onChange={setActiveTab} />
+                        <OrdersTabs activeTab={activeTab} onChange={(tab) => {
+                            setActiveTab(tab)
+                            setsearch("")
+                            setDebouncedSearch("")
+                        }} />
 
                         {loadingOrders && (
                             <View

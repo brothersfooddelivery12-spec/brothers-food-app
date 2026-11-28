@@ -1,25 +1,51 @@
 import { displayNotification } from "@/Services/notification-display"
 import { handleNotificationNavigation } from "@/Services/notification-navigation"
-import notifee, { EventType } from "@notifee/react-native"
-import AsyncStorage from "@react-native-async-storage/async-storage"
-import { getInitialNotification, getMessaging, onMessage, onNotificationOpenedApp } from "@react-native-firebase/messaging"
+
+import {
+    getMessaging,
+    onMessage,
+} from "@react-native-firebase/messaging"
+
+import * as Notifications from "expo-notifications"
 import { useRouter } from "expo-router"
 import { useEffect } from "react"
-
-const messagingInstance = getMessaging()
 
 export default function NotificationHandler() {
     const router = useRouter()
 
     useEffect(() => {
         let isMounted = true
+        let lastHandledIdentifier: string | null = null
+
+        const messaging = getMessaging()
 
         /**
-         * Foreground FCM notification
+         * Handle notification tap
+         */
+        const handleNotificationResponse = async (response: Notifications.NotificationResponse) => {
+            if (!isMounted) return
+
+            const identifier = response.notification.request.identifier
+
+            if (lastHandledIdentifier === identifier) return
+
+            lastHandledIdentifier = identifier
+
+            const data = response.notification.request.content.data
+
+            console.log("[NOTIFICATION] Tapped:", data)
+
+            handleNotificationNavigation(router, data)
+        }
+
+        /**
+         * Foreground FCM message
          */
         const unsubscribeMessage = onMessage(
-            messagingInstance,
+            messaging,
             async remoteMessage => {
+                if (!isMounted) return
+
                 console.log("[FCM] Foreground:", remoteMessage.data)
 
                 await displayNotification(remoteMessage)
@@ -27,85 +53,37 @@ export default function NotificationHandler() {
         )
 
         /**
-         * App opened from background FCM notification
+         * Notification received listener
          */
-        const unsubscribeOpened = onNotificationOpenedApp(
-            messagingInstance,
-            remoteMessage => {
-                if (!isMounted) return
-
-                console.log("[FCM] Notification opened:", remoteMessage.data)
-
-                handleNotificationNavigation(
-                    router,
-                    remoteMessage.data
-                )
-            }
-        )
-
-        /**
-         * Foreground Notifee notification press
-         */
-        const unsubscribeNotifee = notifee.onForegroundEvent(
-            ({ type, detail }) => {
-                if (type === EventType.PRESS && isMounted) {
-                    console.log("[NOTIFICATION] Local notification pressed:", detail.notification?.data)
-
-                    handleNotificationNavigation(
-                        router,
-                        detail.notification?.data
-                    )
+        const receivedSubscription =
+            Notifications.addNotificationReceivedListener(
+                notification => {
+                    console.log("[NOTIFICATION] Received:", notification.request.content.data)
                 }
-            }
-        )
+            )
 
         /**
-         * App opened from a terminated state
+         * Notification tapped listener
+         */
+        const responseSubscription = Notifications.addNotificationResponseReceivedListener(handleNotificationResponse)
+
+        /**
+         * App launched from a notification
          */
         const checkInitialNotification = async () => {
             try {
-                const remoteNotification = await getInitialNotification(messagingInstance)
+                const response = await Notifications.getLastNotificationResponseAsync()
 
-                if (!isMounted) return
+                if (!isMounted || !response) return
 
-                if (remoteNotification) {
-                    console.log("[FCM] Initial notification:", remoteNotification.data)
+                console.log(
+                    "[NOTIFICATION] Initial notification:",
+                    response.notification.request.content.data
+                )
 
-                    handleNotificationNavigation(
-                        router,
-                        remoteNotification.data
-                    )
+                await handleNotificationResponse(response)
 
-                    return
-                }
-
-                // Check local Notifee notification
-                const localNotification = await notifee.getInitialNotification()
-
-                if (!isMounted && localNotification) return
-
-                if (localNotification) {
-                    console.log(
-                        "[NOTIFICATION] Initial local notification:",
-                        localNotification.notification.data
-                    )
-
-                    handleNotificationNavigation(
-                        router,
-                        localNotification.notification.data
-                    )
-                }
-
-                const pendingData = await AsyncStorage.getItem("pending_notification_navigation")
-
-                if (pendingData) {
-                    await AsyncStorage.removeItem("pending_notification_navigation")
-
-                    handleNotificationNavigation(
-                        router,
-                        JSON.parse(pendingData)
-                    )
-                }
+                await Notifications.clearLastNotificationResponseAsync()
             } catch (error) {
                 console.log("[NOTIFICATION] Initial notification error:", error)
             }
@@ -117,8 +95,9 @@ export default function NotificationHandler() {
             isMounted = false
 
             unsubscribeMessage()
-            unsubscribeOpened()
-            unsubscribeNotifee()
+
+            receivedSubscription.remove()
+            responseSubscription.remove()
         }
     }, [router])
 

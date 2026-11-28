@@ -9,10 +9,10 @@ export const handleNotificationNavigation = (
 ): void => {
     if (!data?.type) {
         router.push("/notification")
-        return;
+        return
     }
 
-    const payload = data as unknown as NotificationPayload;
+    const payload = data as unknown as NotificationPayload
 
     switch (payload.type) {
         // Order updates
@@ -26,7 +26,7 @@ export const handleNotificationNavigation = (
                     pathname: "/(tabs)/order",
                     params: {
                         id: payload.order_id,
-                    }
+                    },
                 })
             } else {
                 router.push("/(tabs)/order")
@@ -46,8 +46,8 @@ export const handleNotificationNavigation = (
                 router.push({
                     pathname: "/restaurant-details",
                     params: {
-                        restaurantId: payload.restaurant_id
-                    }
+                        restaurantId: payload.restaurant_id,
+                    },
                 })
             } else {
                 router.push("/(tabs)/home")
@@ -74,15 +74,15 @@ export const handleNotificationNavigation = (
         // Reminders
         case "CHECKOUT_REMINDER":
             router.push("/cart")
-            break;
+            break
 
         case "RATE_ORDER":
             if (payload.order_id) {
                 router.push({
                     pathname: "/food-details",
                     params: {
-                        menuId: payload.order_id
-                    }
+                        menuId: payload.order_id,
+                    },
                 })
             } else {
                 router.push("/(tabs)/order")

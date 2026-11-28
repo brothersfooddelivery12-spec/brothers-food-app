@@ -1,13 +1,16 @@
 import BackArrowIcon from '@/assets/icon/ArrowLeft.svg'
 import BagIcon from '@/assets/icon/CartIcon.svg'
 import CardIcon from '@/assets/icon/MoneyIcon.svg'
+import NotificationIcon from '@/assets/icon/NotificationIcon.svg'
 import TagIcon from '@/assets/icon/OfferIcon.svg'
 import SettingIcon from '@/assets/icon/SettingIcon.svg'
 import { COLORS } from '@/constant/colors'
+import { initializeFCM } from '@/Services/fcm-service'
 import { hexToRgba } from '@/utils/hexToRgba'
+import * as Notifications from "expo-notifications"
 import { router } from "expo-router"
-import { useCallback, useMemo, useState } from 'react'
-import { ScrollView, SectionList, StatusBar, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Alert, AppState, Linking, ScrollView, SectionList, StatusBar, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native'
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { usePreventDoublePress } from '../hook/usePreventDoublePress'
@@ -108,6 +111,103 @@ export default function NotificationScreen(){
     const { width: SCREEN_WIDTH } = useWindowDimensions()
     const preventDoublePress = usePreventDoublePress()
     const [selectedCategory, setSelectedCategory] = useState("all")
+    const [permissionGranted, setPermissionGranted] = useState(false)
+    const [canAskAgain, setCanAskAgain] = useState(true)
+    const [loading, setLoading] = useState(false)
+
+    const checkNotificationPermission = useCallback(async () => {
+        try {
+            const permission = await Notifications.getPermissionsAsync()
+
+            setPermissionGranted(permission.granted)
+            setCanAskAgain(permission.canAskAgain)
+        } catch (error) {
+            console.log("[Notifications] Permission check failed:", error)
+        }
+    }, [])
+
+    useEffect(() => {
+        checkNotificationPermission()
+
+        const subscription = AppState.addEventListener("change", state => {
+            if (state === "active") {
+                checkNotificationPermission()
+            }
+        })
+
+        return () => subscription.remove()
+    }, [checkNotificationPermission])
+
+    const openAppSettings = async () => {
+        try {
+            await Linking.openSettings()
+        } catch (error) {
+            console.log("[Notifications] Unable to open settings:", error)
+        }
+    }
+
+    const handleEnableNotifications = async () => {
+        try {
+            setLoading(true)
+
+            const currentPermission = await Notifications.getPermissionsAsync()
+
+            if (currentPermission.granted) {
+                setPermissionGranted(true)
+                await initializeFCM()
+                return
+            }
+
+            // Permission cannot be requested again
+            if (!currentPermission.canAskAgain) {
+                Alert.alert(
+                    "Enable Notifications",
+                    "Notification permission is disabled. Please enable notifications from your device settings.",
+                    [
+                        { text: "Cancel", style: "cancel" },
+                        {
+                            text: "Open Settings",
+                            onPress: openAppSettings
+                        }
+                    ]
+                )
+                return
+            }
+
+            // Request permission again
+            const permission = await Notifications.requestPermissionsAsync()
+
+            setPermissionGranted(permission.granted)
+            setCanAskAgain(permission.canAskAgain)
+
+            if (permission.granted) {
+                const registered = await initializeFCM()
+
+                if (!registered) {
+                    Alert.alert(
+                        "Registration Pending",
+                        "Notification permission was granted, but device registration was unsuccessful. Please try again."
+                    )
+                }
+            } else if (!permission.canAskAgain) {
+                Alert.alert(
+                    "Permission Required",
+                    "Notifications are still disabled. Please enable them from your device settings.",
+                    [
+                        { text: "Cancel", style: "cancel" },
+                        {
+                            text: "Open Settings",
+                            onPress: openAppSettings
+                        }
+                    ]
+                )
+            }
+        } catch (error) {
+            console.log("[Notifications] Permission request failed:", error)
+        } finally {
+            setLoading(false)
+        }
+    }
 
     const horizontalPadding = scale(42)
     const gap = scale(12)
@@ -365,6 +465,81 @@ export default function NotificationScreen(){
                                 )
                             })}
                         </ScrollView>
+
+                        {!permissionGranted && (
+                            <View
+                                className="mt-5 p-4"
+                                style={{
+                                    borderRadius: moderateScale(18),
+                                    backgroundColor: COLORS.secondaryBackgroundColor,
+                                    borderWidth: moderateScale(0.5),
+                                    borderColor: hexToRgba(COLORS.primaryColor, 0.1),
+                                }}
+                            >
+                                <View className="flex-row items-center gap-3">
+                                    <View
+                                        className="items-center justify-center rounded-full"
+                                        style={{
+                                            width: moderateScale(44),
+                                            height: moderateScale(44),
+                                            backgroundColor: hexToRgba(COLORS.accentColor, 0.15),
+                                        }}
+                                    >
+                                        <NotificationIcon width={moderateScale(23)} height={moderateScale(23)} color={COLORS.secondaryColor} strokeWidth={1.5} />
+                                    </View>
+
+                                    <View className="flex-1">
+                                        <Text
+                                            className="font-bold"
+                                            style={{
+                                                fontSize: moderateScale(14),
+                                                color: COLORS.primaryTextColor,
+                                            }}
+                                        >
+                                            Notifications are turned off
+                                        </Text>
+
+                                        <Text
+                                            className="mt-1"
+                                            style={{
+                                                fontSize: moderateScale(11),
+                                                color: hexToRgba(COLORS.primaryTextColor, 0.65),
+                                                lineHeight: moderateScale(17),
+                                            }}
+                                        >
+                                            Enable notifications to receive order updates, delivery
+                                            alerts, exclusive offers and important announcements.
+                                        </Text>
+                                    </View>
+                                </View>
+
+                                <TouchableOpacity
+                                    activeOpacity={0.95}
+                                    disabled={loading}
+                                    onPress={handleEnableNotifications}
+                                    className="mt-4 items-center justify-center"
+                                    style={{
+                                        borderRadius: moderateScale(20),
+                                        backgroundColor: COLORS.primaryColor,
+                                        paddingVertical: verticalScale(11)
+                                    }}
+                                >
+                                    <Text
+                                        className="font-bold"
+                                        style={{
+                                            fontSize: moderateScale(13),
+                                            color: COLORS.primaryBackgroundColor,
+                                        }}
+                                    >
+                                        {loading ? "Please wait..."
+                                            : canAskAgain
+                                                ? "Enable Notifications"
+                                                : "Open Settings"
+                                        }
+                                    </Text>
+                                </TouchableOpacity>
+                            </View>
+                        )}
 
                         <View className="flex-row items-center justify-center gap-3 mt-4 mb-2">
                             <View
