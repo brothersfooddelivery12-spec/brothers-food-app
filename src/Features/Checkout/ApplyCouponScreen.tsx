@@ -12,6 +12,7 @@ import { router } from "expo-router"
 import LottieView from 'lottie-react-native'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FlatList, Keyboard, Pressable, ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { RefreshControl } from 'react-native-gesture-handler'
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useToast } from '../hook/ToastContext'
@@ -50,19 +51,24 @@ export default function ApplyCouponScreen(){
     const [availableCoupons, setAvailableCoupons] = useState<Coupon[]>([])
     const [loadingAvailableCoupons, setLoadingAvailableCoupons] = useState(false)
     const [availableCouponsLoaded, setAvailableCouponsLoaded] = useState(false)
+    const [refreshing, setRefreshing] = useState(false)
     const couponInputRef = useRef<TextInput>(null)
 
-    const fetchAvailableCoupons = useCallback(async () => {
+    const fetchAvailableCoupons = useCallback(async (isRefresh = false) => {
         try {
-            setLoadingAvailableCoupons(true)
+            if (!isRefresh) {
+                setLoadingAvailableCoupons(true)
+            }
 
             const res = await getAvailableCoupons()
 
             console.log("Available coupons response:", res.data)
 
             if (!res.data.success) {
-                showToast(res.data.message || "Unable to fetch available coupons", "warning")
-
+                showToast(
+                    res.data.message || "Unable to fetch available coupons",
+                    "warning"
+                )
                 return
             }
 
@@ -73,18 +79,33 @@ export default function ApplyCouponScreen(){
         } catch (error: any) {
             console.log("Available coupons error:", error)
 
-            showToast(error?.response?.data?.message || error?.message ||
+            showToast(
+                error?.response?.data?.message ||
+                error?.message ||
                 "Unable to fetch available coupons",
                 "warning"
             )
         } finally {
-            setLoadingAvailableCoupons(false)
+            if (!isRefresh) {
+                setLoadingAvailableCoupons(false)
+            }
         }
     }, [])
 
     useEffect(() => {
         fetchAvailableCoupons()
     }, [fetchAvailableCoupons])
+
+    const handleRefresh = useCallback(async () => {
+        if (refreshing || loadingAvailableCoupons) return
+
+        try {
+            setRefreshing(true)
+            await fetchAvailableCoupons(true)
+        } finally {
+            setRefreshing(false)
+        }
+    }, [refreshing, loadingAvailableCoupons, fetchAvailableCoupons])
 
     const mapAvailableCoupon = (coupon: Coupon): CouponItem => {
         const validTo = new Date(coupon.valid_to) 
@@ -281,6 +302,15 @@ export default function ApplyCouponScreen(){
                         paddingBottom: verticalScale(25),
                         gap: verticalScale(12)
                     }}
+                    refreshControl={
+                        <RefreshControl
+                            refreshing={refreshing}
+                            onRefresh={handleRefresh}
+                            tintColor={COLORS.primaryColor}
+                            colors={[COLORS.primaryColor]}
+                            progressBackgroundColor={COLORS.secondaryBackgroundColor}
+                        />
+                    }
                     ListHeaderComponent={
                         <>
                             <View

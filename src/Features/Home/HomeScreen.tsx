@@ -617,26 +617,26 @@ export default function HomeScreen() {
     const [loadingHome, setLoadingHome] = useState(true)
     const [refreshing, setRefreshing] = useState(false)
 
-    const fetchHomeData = useCallback(async (latitude: number, longitude: number, isRefresh = false) => {
+    const fetchHomeData = useCallback(async (
+        latitude: number,
+        longitude: number,
+        isRefresh = false
+    ) => {
         try {
             if (!isRefresh) {
                 setLoadingHome(true)
-            }
 
-            setAdvertisements([])
-            setCategories([])
-            setPopularRestaurants([])
-            setPopularMenu([])
-            setNearbyRestaurants([])
+                setAdvertisements([])
+                setCategories([])
+                setPopularRestaurants([])
+                setPopularMenu([])
+                setNearbyRestaurants([])
+            }
 
             await Promise.allSettled([
                 measureApi(
                     "Categories",
-                    () =>
-                        fetchCategories(
-                            latitude,
-                            longitude
-                        )
+                    () => fetchCategories(latitude, longitude)
                 ),
                 measureApi(
                     "Advertisements",
@@ -644,43 +644,30 @@ export default function HomeScreen() {
                 ),
                 measureApi(
                     "Popular Restaurants",
-                    () =>
-                        fetchPopularRestaurants(
-                            latitude,
-                            longitude
-                        )
+                    () => fetchPopularRestaurants(latitude, longitude)
                 ),
                 measureApi(
                     "Popular Menu",
-                    () =>
-                        fetchPopularMenu(
-                            latitude,
-                            longitude
-                        )
-                ),
+                    () => fetchPopularMenu(latitude, longitude)
+                )
             ])
 
             setLoadingHome(false)
 
-            Promise.allSettled([
+            await Promise.allSettled([
                 measureApi(
                     "Nearby Restaurants",
-                    () =>
-                        fetchNearbyRestaurants(
-                            latitude,
-                            longitude
-                        )
+                    () => fetchNearbyRestaurants(latitude, longitude)
                 )
             ])
         } catch (error) {
             console.log("Home fetch error:", error)
-
+        } finally {
             if (!isRefresh) {
                 setLoadingHome(false)
             }
         }
-    },
-    [
+    }, [
         fetchAdvertisements,
         fetchCategories,
         fetchNearbyRestaurants,
@@ -699,7 +686,8 @@ export default function HomeScreen() {
             await Promise.allSettled([
                 fetchHomeData(
                     location.latitude,
-                    location.longitude
+                    location.longitude,
+                    true
                 ),
                 syncFavourites(
                     location.latitude,
