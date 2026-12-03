@@ -183,11 +183,9 @@ const AddressCard = ({
 
                             onEdit()
                         }}
-                        className="flex-row items-center justify-center gap-2"
+                        className="flex-row items-center justify-center gap-1 pl-3 pr-4 py-2"
                         style={{
                             backgroundColor: COLORS.primaryColor,
-                            paddingHorizontal: moderateScale(12),
-                            paddingVertical: moderateScale(7),
                             borderRadius: moderateScale(14)
                         }}
                     >

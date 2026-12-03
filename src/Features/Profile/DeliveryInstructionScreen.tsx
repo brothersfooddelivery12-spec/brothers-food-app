@@ -17,7 +17,7 @@ import { COLORS } from '@/constant/colors'
 import { AddressInstructions, getAllAddresses, updateAddressInstructions, UserAddress } from '@/Services/address-service'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
-import { router } from "expo-router"
+import { router, useLocalSearchParams } from "expo-router"
 import LottieView from 'lottie-react-native'
 import { useCallback, useEffect, useState } from 'react'
 import { StatusBar, Text, TextInput, TouchableOpacity, View } from "react-native"
@@ -82,6 +82,7 @@ const DELIVERY_OPTIONS = [
 ]
 
 export default function DeliveryInstructionScreen(){
+    const { addressId } = useLocalSearchParams<{addressId?: string}>()
     const {showToast} = useToast()
     const preventDoublePress = usePreventDoublePress()
 
@@ -109,20 +110,24 @@ export default function DeliveryInstructionScreen(){
 
             setAddresses(addressList)
 
-            const defaultAddress = addressList.find((item) => item.is_default)
+            const passedAddress = addressList.find(item => item.id === addressId)
+            const defaultAddress = addressList.find(item => item.is_default)
 
-            setSelectedAddressId(defaultAddress?.id ?? addressList[0]?.id ?? null)
+            const addressToSelect =
+                passedAddress ??
+                defaultAddress ??
+                addressList[0] ??
+                null
+
+            setSelectedAddressId(addressToSelect?.id ?? null)
         } catch (error: any) {
-            console.log(
-                "[Address] Failed to fetch addresses:",
-                error?.response?.data || error.message
-            )
+            console.log("[Address] Failed to fetch addresses:", error?.response?.data || error.message)
 
             showToast("Unable to load your saved addresses. Please try again.", "info")
         } finally {
             setIsLoadingAddresses(false)
         }
-    }, [])
+    }, [addressId])
 
     useEffect(() => {
         fetchAddresses()
@@ -816,7 +821,7 @@ export default function DeliveryInstructionScreen(){
                                     </Text>
                                 </View>
 
-                                <ToggleSwitch enabled={contactlessDelivery} onPress={() => setContactlessDelivery(!deliveryPreferences)} />
+                                <ToggleSwitch enabled={contactlessDelivery} onPress={() => setContactlessDelivery(prev => !prev)} />
                             </View>
 
                             <View
@@ -851,7 +856,7 @@ export default function DeliveryInstructionScreen(){
                                     </Text>
                                 </View>
 
-                                <ToggleSwitch enabled={priorityDelivery} onPress={() => setPriorityDelivery(!deliveryPreferences)} />
+                                <ToggleSwitch enabled={priorityDelivery} onPress={() => setPriorityDelivery(prev => !prev)} />
                             </View>
 
                             <View
@@ -886,7 +891,7 @@ export default function DeliveryInstructionScreen(){
                                     </Text>
                                 </View>
 
-                                <ToggleSwitch enabled={safeDropLocation} onPress={() => setSafeDropLocation(!deliveryPreferences)} />
+                                <ToggleSwitch enabled={safeDropLocation} onPress={() => setSafeDropLocation(prev => !prev)} />
                             </View>
                         </View>
 

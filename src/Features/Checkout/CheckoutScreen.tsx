@@ -5,6 +5,7 @@ import BHIMUpiIcon from '@/assets/icon/BHIMUpiIcon.svg'
 import CouponIcon from '@/assets/icon/CouponFilledIcon.svg'
 import DeliveryIcon from '@/assets/icon/DeliveryIcon.svg'
 import DescriptionIcon from '@/assets/icon/DescriptionIcon.svg'
+import EditIcon from "@/assets/icon/EditIcon.svg"
 import GooglePayIcon from '@/assets/icon/GooglePayIcon.svg'
 import LocationIcon from '@/assets/icon/LocationIcon3.svg'
 import MoneyBagIcon from '@/assets/icon/MoneyBagIcon.svg'
@@ -24,7 +25,7 @@ import { Image } from "expo-image"
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from "expo-router"
 import LottieView from 'lottie-react-native'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { FlatList, StatusBar, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from "react-native"
+import { FlatList, StatusBar, Text, TouchableOpacity, useWindowDimensions, View } from "react-native"
 import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated'
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
@@ -104,7 +105,6 @@ export default function CheckoutScreen() {
 
     const appliedCoupon = useCouponStore(state => state.appliedCoupon)
     const clearAppliedCoupon = useCouponStore(state => state.clearAppliedCoupon)
-    const [deliveryNote, setDeliveryNote] = useState("")
 
     const hasFetchedAddresses = useRef(false)
     const currentPaymentUpiRef = useRef<SavedPaymentMethod | null>(null)
@@ -115,6 +115,7 @@ export default function CheckoutScreen() {
     const {savedPaymentMethods, addPaymentMethod, removePaymentMethod} = usePaymentMethodStore()
 
     const [addresses, setAddresses] = useState<UserAddress[]>([])
+    const [deliveryNote, setDeliveryNote] = useState("")
     const [loadingAddresses, setLoadingAddresses] = useState(true)
     const [selectedAddress, setSelectedAddress] = useState<string | null>(null)
     const [selectedPayment, setSelectedPayment] = useState<string | null>(null)
@@ -190,18 +191,12 @@ export default function CheckoutScreen() {
 
                 const fetchedAddresses = res.data.data ?? []
 
-                const defaultAddress =
-                    fetchedAddresses.find(
-                        (address: UserAddress) => address.is_default
-                    ) ?? fetchedAddresses[0]
+                const defaultAddress = fetchedAddresses.find((address: UserAddress) => address.is_default) ?? fetchedAddresses[0]
 
                 setAddresses(fetchedAddresses)
 
                 if (defaultAddress) {
-                    setSelectedAddress(
-                        (currentAddress) =>
-                            currentAddress ?? defaultAddress.id
-                    )
+                    setSelectedAddress((currentAddress) => currentAddress ?? defaultAddress.id)
                 }
             } catch (error: any) {
                 console.log("Fetch addresses error:", error)
@@ -212,6 +207,9 @@ export default function CheckoutScreen() {
             }
         },[]
     )
+
+    const selectedAddressData = addresses.find(address => address.id === selectedAddress)
+    const savedInstructions = selectedAddressData?.instructions
 
     useFocusEffect(
         useCallback(() => {
@@ -1413,35 +1411,125 @@ export default function CheckoutScreen() {
                                 </View> */}
         
                                 <View
-                                    className="p-4 flex-row items-start mt-6"
+                                    className="mt-6"
                                     style={{
                                         backgroundColor: COLORS.secondaryBackgroundColor,
                                         borderColor: hexToRgba(COLORS.primaryTextColor, 0.1),
                                         borderRadius: moderateScale(18),
-                                        borderWidth: moderateScale(0.5)
+                                        borderWidth: moderateScale(0.5),
+                                        padding: moderateScale(12)
                                     }}
                                 >
-                                    <DescriptionIcon width={moderateScale(24)} height={moderateScale(24)} color={COLORS.primaryTextColor} />
-        
-                                    <TextInput
-                                        multiline
-                                        numberOfLines={4}
-                                        textAlignVertical="top"
-                                        placeholder="Add delivery instructions (e.g., Leave at the gate)"
-                                        placeholderTextColor={COLORS.placeholderTextColor}
-                                        className="flex-1 ml-3"
-                                        value={deliveryNote}
-                                        onChangeText={setDeliveryNote}
-                                        style={{
-                                            color: COLORS.inputTextColor,
-                                            minHeight: verticalScale(25),
-                                            fontSize: moderateScale(13),
-                                            lineHeight: moderateScale(20),
-                                            paddingTop: 0,
-                                            paddingBottom: 0,
-                                        }}
-                                        selectionColor={COLORS.selectionColor}
-                                    />
+                                    <View className="flex-row items-center justify-between mb-2">
+                                        <View className="flex-row items-center">
+                                            <DescriptionIcon
+                                                width={moderateScale(22)}
+                                                height={moderateScale(22)}
+                                                color={COLORS.primaryTextColor}
+                                            />
+
+                                            <Text
+                                                className="ml-2 font-bold"
+                                                style={{
+                                                    color: COLORS.primaryTextColor,
+                                                    fontSize: moderateScale(14)
+                                                }}
+                                            >
+                                                Delivery Instructions
+                                            </Text>
+                                        </View>
+
+                                        <TouchableOpacity
+                                            activeOpacity={0.95}
+                                            onPress={() => router.push({
+                                                pathname: "/delivery-instruction",
+                                                params: {
+                                                    addressId: selectedAddress
+                                                }
+                                            })}
+                                            className="flex-row items-center justify-center gap-1 pl-3 pr-4 py-2"
+                                            style={{
+                                                backgroundColor: COLORS.primaryColor,
+                                                borderRadius: moderateScale(14)
+                                            }}
+                                        >
+                                            <EditIcon width={moderateScale(12)} height={moderateScale(12)} color={COLORS.primaryBackgroundColor} strokeWidth={1.8} />
+
+                                            <Text
+                                                className="font-medium tracking-wider"
+                                                style={{
+                                                    fontSize: moderateScale(10),
+                                                    color: COLORS.primaryBackgroundColor
+                                                }}
+                                            >
+                                                Edit
+                                            </Text>
+                                        </TouchableOpacity>
+                                    </View>
+
+                                    {savedInstructions ? (
+                                        <View>
+                                            {savedInstructions.note?.trim() ? (
+                                                <Text
+                                                    style={{
+                                                        color: COLORS.inputTextColor,
+                                                        fontSize: moderateScale(13),
+                                                        lineHeight: moderateScale(16),
+                                                        marginBottom: moderateScale(10)
+                                                    }}
+                                                >
+                                                    {savedInstructions.note}
+                                                </Text>
+                                            ) : null}
+
+                                            {[
+                                                { label: "Don't ring the bell", value: savedInstructions.dont_ring_bell },
+                                                { label: "Call before delivery", value: savedInstructions.call_before_delivery },
+                                                { label: "Leave at the gate", value: savedInstructions.leave_at_gate },
+                                                { label: "Hand it to me", value: savedInstructions.hand_to_me }
+                                            ]
+                                                .filter(item => item.value)
+                                                .map((item, index) => (
+                                                    <View
+                                                        key={index}
+                                                        className="flex-row items-center mb-2"
+                                                    >
+                                                        <Text
+                                                            style={{
+                                                                color: COLORS.primaryTextColor,
+                                                                fontSize: moderateScale(12)
+                                                            }}
+                                                        >
+                                                            ✓ {item.label}
+                                                        </Text>
+                                                    </View>
+                                                ))}
+
+                                            {!savedInstructions.note?.trim() &&
+                                                !savedInstructions.dont_ring_bell &&
+                                                !savedInstructions.call_before_delivery &&
+                                                !savedInstructions.leave_at_gate &&
+                                                !savedInstructions.hand_to_me && (
+                                                    <Text
+                                                        style={{
+                                                            color: COLORS.placeholderTextColor,
+                                                            fontSize: moderateScale(13)
+                                                        }}
+                                                    >
+                                                        No delivery instructions added
+                                                    </Text>
+                                                )}
+                                        </View>
+                                    ) : (
+                                        <Text
+                                            style={{
+                                                color: COLORS.placeholderTextColor,
+                                                fontSize: moderateScale(13)
+                                            }}
+                                        >
+                                            No delivery instructions added
+                                        </Text>
+                                    )}
                                 </View>
 
                                 <View
