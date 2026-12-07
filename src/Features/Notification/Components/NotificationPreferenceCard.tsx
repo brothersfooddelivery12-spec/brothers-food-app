@@ -1,5 +1,5 @@
 import ToggleSwitch from "@/components/ToggleSwitch"
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import React, { memo } from "react"
 import { Text, View } from "react-native"
@@ -17,6 +17,8 @@ type NotificationPreferenceCardProps = {
 }
 
 const NotificationPreferenceCard = ({ items, onToggle }: NotificationPreferenceCardProps) => {
+    const { COLORS } = useAppTheme()
+
     return (
         <View
             className="mt-3 p-4"

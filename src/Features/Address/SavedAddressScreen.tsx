@@ -8,18 +8,18 @@ import LocationIcon from '@/assets/icon/LocationIcon3.svg'
 import MortarboardIcon from '@/assets/icon/MortarboardIcon.svg'
 import OfficeIcon from '@/assets/icon/OfficeIcon.svg'
 import SendIcon from '@/assets/icon/SendIcon.svg'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
 import { router, useFocusEffect } from "expo-router"
 import LottieView from 'lottie-react-native'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Dimensions, FlatList, Modal, Pressable, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native"
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { Address, deleteAddress, getAllAddresses, setDefaultAddress } from '../../Services/address-service'
 import { useAddressRefreshStore } from '../../Stores/address-refresh-store'
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from '../hook/usePreventDoublePress'
 import AccountActionDialog from '../Profile/Components/AccountActionDialog'
 import SavedAddressCard from './Components/SavedAddressCard'
@@ -57,7 +57,7 @@ export const ADDRESS_CATEGORIES = [
 // ]
 
 export default function SavedAddressScreen(){
-    const insets = useSafeAreaInsets()
+    const { COLORS } = useAppTheme()
     const preventDoublePress = usePreventDoublePress()
     const { showToast } = useToast()
     const hasFetchedAddresses = useRef(false)

@@ -1,6 +1,6 @@
 import LeafIcon from '@/assets/icon/LeafIcon.svg'
 import NonvegIcon from '@/assets/icon/PoultryLeg.svg'
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { memo, useEffect } from "react"
 import { TouchableOpacity, View } from "react-native"
@@ -16,6 +16,8 @@ type VegNonVegToggleProps = {
 
 const VegNonVegToggle = memo(
     ({ value, onChange }: VegNonVegToggleProps) => {
+        const { COLORS } = useAppTheme()
+
         const isVeg = value === "veg"
 
         const containerWidth = moderateScale(220)

@@ -3,7 +3,6 @@ import FssaiLogo from '@/assets/icon/FssaiLogo.svg'
 import MenuIcon from '@/assets/icon/MenuIcon.svg'
 import RatingIcon from '@/assets/icon/RatingIcon.svg'
 import VerificationIcon from '@/assets/icon/SecurityIcon.svg'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
 import { router } from "expo-router"
@@ -12,6 +11,7 @@ import { FlatList, ScrollView, StatusBar, Text, TouchableOpacity, View } from 'r
 import { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
+import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from '../hook/usePreventDoublePress'
 import ReelCard, { ReelItem } from './Componenets/ReelCard'
 import RestaurantGalleryView, { RestaurantGallery } from './Componenets/RestaurantGalleryView'
@@ -74,6 +74,7 @@ const SORT_OPTIONS = [
 ]
 
 export default function RestaurantGalleryScreen(){
+    const { COLORS } = useAppTheme()
     const preventDoublePress = usePreventDoublePress()
     const [selectedCategory, setSelectedCategory] = useState("All")
     const [showSortMenu, setShowSortMenu] = useState(false)

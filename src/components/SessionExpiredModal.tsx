@@ -1,4 +1,4 @@
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { useAuthStore } from "@/Stores/auth-store"
 import { useSessionStore } from "@/Stores/useSessionStore"
 import { hexToRgba } from "@/utils/hexToRgba"
@@ -10,6 +10,7 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 
 export default function SessionExpiredModal() {
     const router = useRouter()
+    const { COLORS } = useAppTheme()
 
     const sessionExpired = useSessionStore((state) => state.sessionExpired)
     const hideSessionExpired = useSessionStore((state) => state.hideSessionExpired)

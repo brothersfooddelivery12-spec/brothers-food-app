@@ -4,7 +4,6 @@ import LocateFixedIcon from '@/assets/icon/LocateFixedIcon.svg'
 import LocationIcon from '@/assets/icon/LocationIcon2.svg'
 import LocationFilledIcon from '@/assets/icon/LocationIcon3.svg'
 import SearchIcon from '@/assets/icon/SearchOutline.svg'
-import { COLORS } from '@/constant/colors'
 import { useLocationStore } from '@/Stores/locationStore'
 import { getCurrentLocationDetails } from '@/utils/getCurrentLocation'
 import { hexToRgba } from '@/utils/hexToRgba'
@@ -15,10 +14,12 @@ import { Alert, FlatList, Linking, Platform, StatusBar, Text, TouchableOpacity, 
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from '../hook/usePreventDoublePress'
 import { LocationPermissionState, sleep } from './HomeScreen'
 
 export default function SelectLocationScreen(){
+    const { COLORS } = useAppTheme()
     const preventDoublePress = usePreventDoublePress()
     const {showToast} = useToast()
 

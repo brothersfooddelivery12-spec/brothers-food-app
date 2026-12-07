@@ -1,12 +1,12 @@
 import ErrorIcon from '@/assets/icon/ErrorIcon.svg'
 import InfoIcon from '@/assets/icon/InformationSquareIcon.svg'
 import SuccessIcon from '@/assets/icon/SuccessIcon.svg'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import React, { createContext, useContext, useRef, useState } from "react"
 import { Animated, Text, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { moderateScale } from "react-native-size-matters"
+import { useAppTheme } from './use-app-theme'
 
 type ToastMode = "success" | "warning" | "info"
 
@@ -18,6 +18,7 @@ const ToastContext = createContext<ToastContextType | null>(null)
 
 export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
   const insets = useSafeAreaInsets()
+  const { COLORS } = useAppTheme()
 
   const [visible, setVisible] = useState(false)
   const [message, setMessage] = useState("")

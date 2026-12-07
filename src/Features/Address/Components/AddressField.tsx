@@ -1,4 +1,4 @@
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { useRef } from "react"
 import { KeyboardTypeOptions, Text, TextInput, TouchableOpacity, View } from "react-native"
@@ -40,6 +40,7 @@ export const AddressField = ({
     onPress,
     editable = true
 }: AddressFieldProps) => {
+    const { COLORS } = useAppTheme()
     const inputRef = useRef<TextInput>(null)
 
     const handleFieldPress = () => {

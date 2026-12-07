@@ -4,7 +4,7 @@ import InvoiceIcon from "@/assets/icon/InvoiceIcon.svg"
 import MoneyIcon from '@/assets/icon/MoneyIcon.svg'
 import ReorderIcon from '@/assets/icon/ReorderIcon.svg'
 import SuccessIcon from '@/assets/icon/SuccessIcon2.svg'
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { OrderStatusType } from '@/Services/api-service'
 import { formatOrderId } from '@/utils/formatOrderID'
 import { hexToRgba } from '@/utils/hexToRgba'
@@ -120,6 +120,8 @@ const PastOrdersCard = ({
     onReorder,
     onInvoice
 }: PastOrderCardProps) => {
+    const { COLORS } = useAppTheme()
+
     const isDelivered = status === "DELIVERED"
 
     const isCancelled =

@@ -24,11 +24,12 @@ import StarBadgeIcon from '@/assets/icon/StarBadgeIcon.svg'
 import VegIcon from '@/assets/icon/VeganIcon.svg'
 import WalletFilledIcon from '@/assets/icon/WalletFilledIcon.svg'
 import ToggleSwitch from '@/components/ToggleSwitch'
-import { COLORS } from '@/constant/colors'
+import { ThemeMode } from '@/constant/colors'
 import { getMyRewardAccount, RewardAccount } from '@/Services/api-service'
 import { logoutUser } from '@/Services/logout-service'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { measureApi } from '@/utils/measureApiRes'
+import * as Application from "expo-application"
 import { Image } from "expo-image"
 import { router, useFocusEffect } from 'expo-router'
 import LottieView from 'lottie-react-native'
@@ -40,6 +41,7 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { getMyWallet, Wallet } from '../../Services/wallet-service'
 import { useAuthStore } from '../../Stores/auth-store'
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from '../hook/usePreventDoublePress'
 import AccountActionDialog from './Components/AccountActionDialog'
 import ProfileMenuItem from './Components/ProfileMenuItem'
@@ -64,6 +66,7 @@ export default function ProfileScreen() {
     const { width: SCREEN_WIDTH } = useWindowDimensions()
     const preventDoublePress = usePreventDoublePress()
     const {showToast} = useToast()
+    const { COLORS, isDark, themeMode, setThemeMode } = useAppTheme()
     
     type AccountAction = "logout" | "delete" | null
 
@@ -71,7 +74,6 @@ export default function ProfileScreen() {
     const [accountAction, setAccountAction] = useState<AccountAction>(null)
     const [accountActionLoading, setAccountActionLoading] = useState(false)
     const [openMenu, setOpenMenu] = useState<OpenMenu>(null)
-    const [selectedAppearance, setSelectedAppearance] = useState("System Default")
     const [selectedLanguage, setSelectedLanguage] = useState("English")
     const [wallet, setWallet] = useState<Wallet | null>(null)
 
@@ -99,7 +101,11 @@ export default function ProfileScreen() {
             : []
 
     const selectedMenuValue = openMenu === "appearance"
-        ? selectedAppearance
+        ? themeMode === "system"
+            ? "System Default"
+            : themeMode === "light"
+                ? "Light"
+                : "Dark"
         : selectedLanguage
 
     const horizontalPadding = scale(28)
@@ -404,24 +410,30 @@ export default function ProfileScreen() {
                                         router.push('/edit-profile')
                                     })
                                 }
-                                className="absolute flex-row items-center justify-center gap-1"
+                                className="absolute flex-row items-center justify-center gap-1.5"
                                 style={{
                                     backgroundColor: COLORS.accentLightColor,
                                     top: verticalScale(12),
                                     right: scale(12),
-                                    paddingHorizontal: scale(9),
+                                    paddingRight: scale(9),
+                                    paddingLeft: scale(7),
                                     paddingVertical: verticalScale(5),
                                     borderRadius: moderateScale(12),
                                     zIndex: 10
                                 }}
                             >
-                                <EditIcon width={moderateScale(13)} height={moderateScale(13)} color={COLORS.primaryColor} strokeWidth={2.2} />
+                                <EditIcon
+                                    width={moderateScale(12)}
+                                    height={moderateScale(12)}
+                                    color={isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor}
+                                    strokeWidth={2}
+                                />
 
                                 <Text
-                                    className="font-bold"
+                                    className="font-semibold"
                                     style={{
                                         fontSize: moderateScale(10),
-                                        color: COLORS.primaryColor
+                                        color: isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor
                                     }}
                                 >
                                     Edit Profile
@@ -527,7 +539,11 @@ export default function ProfileScreen() {
                                     height: moderateScale(40)
                                 }}
                             >
-                                <PremiumBadgeIcon width={moderateScale(24)} height={moderateScale(24)} color={COLORS.primaryColor} />
+                                <PremiumBadgeIcon
+                                    width={moderateScale(24)}
+                                    height={moderateScale(24)}
+                                    color={isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor} 
+                                />
                             </View>
 
                             <View
@@ -550,7 +566,7 @@ export default function ProfileScreen() {
                                     numberOfLines={1}
                                     className="font-medium"
                                     style={{
-                                        color: COLORS.accentLightColor,
+                                        color: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.85) : COLORS.accentLightColor,
                                         fontSize: moderateScale(10),
                                         marginTop: verticalScale(2)
                                     }}
@@ -591,13 +607,18 @@ export default function ProfileScreen() {
                                     className="font-semibold"
                                     style={{
                                         fontSize: moderateScale(10),
-                                        color: COLORS.primaryColor
+                                        color: isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor
                                     }}
                                 >
                                     Join Now
                                 </Text>
 
-                                <ArrowRightIcon width={moderateScale(13)} height={moderateScale(13)} color={COLORS.primaryColor} strokeWidth={2.5} />
+                                <ArrowRightIcon
+                                    width={moderateScale(13)}
+                                    height={moderateScale(13)}
+                                    color={isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor}
+                                    strokeWidth={2.5}
+                                />
                             </TouchableOpacity>
                         </View>
 
@@ -643,7 +664,7 @@ export default function ProfileScreen() {
 
                                     {loading ? (
                                         <LottieView
-                                            source={require("../../../assets/animations/Loading4.json")}
+                                            source={require("@/assets/animations/Loading4.json")}
                                             autoPlay
                                             loop
                                             style={{
@@ -758,7 +779,7 @@ export default function ProfileScreen() {
                                 </View>
 
                                 <Text
-                                    className='font-medium flex-1'
+                                    className='flex-1'
                                     style={{
                                         fontSize: moderateScale(14),
                                         color: COLORS.primaryTextColor
@@ -811,7 +832,7 @@ export default function ProfileScreen() {
                                     </View>
 
                                     <Text
-                                        className="font-medium flex-1"
+                                        className="flex-1"
                                         style={{
                                             fontSize: moderateScale(14),
                                             color: COLORS.primaryTextColor
@@ -827,7 +848,12 @@ export default function ProfileScreen() {
                                             color: hexToRgba(COLORS.primaryTextColor, 0.75)
                                         }}
                                     >
-                                        {selectedAppearance}
+                                        {themeMode === "system"
+                                            ? "System Default"
+                                            : themeMode === "light"
+                                                ? "Light"
+                                                : "Dark"
+                                        }
                                     </Text>
 
                                     <ArrowRightIcon width={moderateScale(18)} height={moderateScale(18)} color={hexToRgba(COLORS.primaryTextColor, 0.75)} strokeWidth={2} />
@@ -1032,7 +1058,7 @@ export default function ProfileScreen() {
                                 </View>
 
                                 <Text
-                                    className='font-medium flex-1'
+                                    className='flex-1'
                                     style={{
                                         color: COLORS.primaryTextColor,
                                         fontSize: moderateScale(14)
@@ -1043,7 +1069,7 @@ export default function ProfileScreen() {
 
                                 {loadingRewards ? (
                                         <LottieView
-                                            source={require("../../../assets/animations/Loading4.json")}
+                                            source={require("@/assets/animations/Loading4.json")}
                                             autoPlay
                                             loop
                                             style={{
@@ -1198,7 +1224,7 @@ export default function ProfileScreen() {
                                 </View>
 
                                 <Text
-                                    className='font-medium flex-1'
+                                    className='flex-1'
                                     style={{
                                         fontSize: moderateScale(14),
                                         color: COLORS.primaryTextColor
@@ -1214,7 +1240,7 @@ export default function ProfileScreen() {
                                         color: COLORS.secondaryColor
                                     }}
                                 >
-                                    v4.2.1
+                                    v{Application.nativeApplicationVersion ?? "1.0.0"}
                                 </Text>
 
                                 <ArrowRightIcon width={moderateScale(18)} height={moderateScale(18)} color={hexToRgba(COLORS.primaryTextColor, 0.75)} strokeWidth={2} />
@@ -1320,7 +1346,12 @@ export default function ProfileScreen() {
                                             activeOpacity={0.9}
                                             onPress={() => {
                                                 if (openMenu === "appearance") {
-                                                    setSelectedAppearance(option)
+                                                    const selectedMode: ThemeMode =
+                                                        option === "System Default"
+                                                            ? "system"
+                                                            : option.toLowerCase() as ThemeMode
+
+                                                    setThemeMode(selectedMode)
                                                 }
 
                                                 if (openMenu === "language") {

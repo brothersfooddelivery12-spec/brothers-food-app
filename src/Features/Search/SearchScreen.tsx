@@ -4,7 +4,6 @@ import SearchBar from "@/components/SearchBar"
 import { RESTAURANTS } from '@/constant/RESTAURANTS'
 import { recommendedItems } from "@/constant/RecommendedData"
 import { restaurants } from "@/constant/RestaurantData"
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { router } from "expo-router"
 import { useCallback, useEffect, useState } from "react"
@@ -14,6 +13,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useCartStore } from '../../Stores/useCartStore'
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from "../hook/usePreventDoublePress"
 import RecommendedCard from "./Components/RecommendedCard"
 
@@ -51,6 +51,7 @@ const TITLE_HEIGHT = verticalScale(48)
 const SEARCH_BAR_HEIGHT = verticalScale(46) 
 
 export default function SearchScreen() {
+    const { COLORS } = useAppTheme()
     const insets = useSafeAreaInsets()
     const preventDoublePress = usePreventDoublePress()
     const animatedRef = useAnimatedRef<Animated.FlatList<any>>()

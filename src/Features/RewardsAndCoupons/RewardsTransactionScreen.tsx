@@ -4,7 +4,6 @@ import CircleStarIcon from '@/assets/icon/CircleStarIcon.svg'
 import CalendarIcon from '@/assets/icon/DateIcon.svg'
 import TransactionHistoryIcon from '@/assets/icon/TransactionHistoryIcon.svg'
 import CalendarPicker from '@/components/CalenderSheet'
-import { COLORS } from "@/constant/colors"
 import { getMyRewardTransactions, RewardTransaction, RewardTransactionType } from "@/Services/api-service"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { router } from "expo-router"
@@ -14,6 +13,7 @@ import { ScrollView, SectionList, StatusBar, Text, TouchableOpacity, View } from
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useToast } from "../hook/ToastContext"
+import { useAppTheme } from '../hook/use-app-theme'
 
 const REWARD_TRANSACTION_CATEGORIES = [
     {
@@ -39,6 +39,7 @@ const REWARD_TRANSACTION_CATEGORIES = [
 ]
 
 export default function RewardTransactionHistoryScreen() {
+    const { COLORS } = useAppTheme()
     const { showToast } = useToast()
     const LIMIT = 20
     const [selectedCategory, setSelectedCategory] = useState("1")

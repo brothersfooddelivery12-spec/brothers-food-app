@@ -2,7 +2,7 @@ import ClockIcon from "@/assets/icon/ClockIcon3.svg"
 import CopyIcon from "@/assets/icon/CopyIcon.svg"
 import InfoIcon from "@/assets/icon/InformationCircleIcon.svg"
 import UtensilsIcon from "@/assets/icon/UtensilIcon2.svg"
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { Coupon } from "@/Services/api-service"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { memo } from "react"
@@ -36,6 +36,8 @@ type CouponCardProps = {
 }
 
 function CouponCard({ item, onApply, onCopy }: CouponCardProps) {
+    const { COLORS } = useAppTheme()
+
     const isUnavailable = !item.isActive || item.isExpired
     
     const NoteIcon = item.noteType === "expiry"

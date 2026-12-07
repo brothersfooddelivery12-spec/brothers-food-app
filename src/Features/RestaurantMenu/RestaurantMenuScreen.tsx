@@ -4,7 +4,6 @@ import DessertIcon from '@/assets/icon/DessertIcon.svg'
 import RatingIcon from '@/assets/icon/RatingIcon.svg'
 import TimerIcon from '@/assets/icon/TimerIcon.svg'
 import SearchBar from '@/components/SearchBar'
-import { COLORS } from '@/constant/colors'
 import { COMBO_OFFERS } from '@/constant/ComboData'
 import { popularitems } from "@/constant/PopularItemData"
 import { hexToRgba } from '@/utils/hexToRgba'
@@ -17,6 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import RestaurantMenuItemCard from '../Details/components/RestaurantMenuItemCard'
 import FoodCard, { MenuItem } from '../Home/components/FoodCard'
+import { useAppTheme } from '../hook/use-app-theme'
 import ComboCard from './Components/ComboCard'
 
 const TABS = ["Popular", "Recommended", "Main Course"]
@@ -126,6 +126,7 @@ export const FREQUENTLY_ADDED_TOGETHER: MenuItem[] = [
 ]
 
 export default function RestaurantMenuScreen(){
+    const { COLORS } = useAppTheme()
     const { width: SCREEN_WIDTH } = useWindowDimensions()
     const [favourite, setFavourite] = useState(false)
     const [search, setsearch] = useState("")
@@ -178,8 +179,8 @@ export default function RestaurantMenuScreen(){
                 >
                     <RestaurantMenuItemCard
                         item={item}
-                        onPress={handleItemPress}
-                        onAdd={handleAddItem}
+                        onPress={() => {}}
+                        onAddPress={() => {}}
                     />
                 </View>
             )

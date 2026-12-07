@@ -13,8 +13,8 @@ import LocationFilledIcon from '@/assets/icon/LocationIcon3.svg'
 import MortarboardIcon from '@/assets/icon/MortarboardIcon.svg'
 import OfficeIcon from '@/assets/icon/OfficeIcon.svg'
 import ToggleSwitch from '@/components/ToggleSwitch'
-import { COLORS } from '@/constant/colors'
 import { AddressInstructions, getAllAddresses, updateAddressInstructions, UserAddress } from '@/Services/address-service'
+import { useAddressRefreshStore } from '@/Stores/address-refresh-store'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
 import { router, useLocalSearchParams } from "expo-router"
@@ -25,6 +25,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from '../hook/usePreventDoublePress'
 
 export const SAVED_ADDRESSES = [
@@ -82,9 +83,11 @@ const DELIVERY_OPTIONS = [
 ]
 
 export default function DeliveryInstructionScreen(){
+    const { COLORS, isDark } = useAppTheme()
     const { addressId } = useLocalSearchParams<{addressId?: string}>()
     const {showToast} = useToast()
     const preventDoublePress = usePreventDoublePress()
+    const markAddressesDirty = useAddressRefreshStore((state) => state.markAddressesDirty)
 
     const [addresses, setAddresses] = useState<UserAddress[]>([])
     const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null)
@@ -92,7 +95,6 @@ export default function DeliveryInstructionScreen(){
     const [selectedInstructions, setSelectedInstructions] = useState<string[]>([])
     const [isLoadingAddresses, setIsLoadingAddresses] = useState(true)
     const [isSavingInstructions, setIsSavingInstructions] = useState(false)
-    const [deliveryPreferences, setDeliveryPreferences] = useState(false)
 
     const [contactlessDelivery, setContactlessDelivery] = useState(false)
     const [priorityDelivery, setPriorityDelivery] = useState(false)
@@ -239,6 +241,8 @@ export default function DeliveryInstructionScreen(){
             )
 
             console.log("[Address] Instructions updated:", response.data)
+
+            markAddressesDirty()
 
             showToast("Instructions saved.", "success")
         } catch (error: any) {
@@ -520,7 +524,7 @@ export default function DeliveryInstructionScreen(){
                                                                 className="font-semibold uppercase"
                                                                 style={{
                                                                     fontSize: moderateScale(7.5),
-                                                                    color: COLORS.primaryColor
+                                                                    color: isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor
                                                                 }}
                                                             >
                                                                 Default
@@ -681,11 +685,11 @@ export default function DeliveryInstructionScreen(){
                                         onPress={() => handleInstructionPress(item.id)}
                                         className="flex-row items-center"
                                         style={{
-                                            borderWidth: moderateScale(0.7),
+                                            borderWidth: moderateScale(0.5),
                                             width: "47%",
                                             minHeight: verticalScale(30),
                                             borderRadius: moderateScale(18),
-                                            paddingHorizontal: scale(10),
+                                            paddingHorizontal: scale(12),
                                             paddingVertical: verticalScale(6),
 
                                             backgroundColor: isSelected
@@ -704,7 +708,7 @@ export default function DeliveryInstructionScreen(){
                                             style={{
                                                 color: isSelected ? COLORS.primaryBackgroundColor : COLORS.primaryTextColor,
                                                 fontSize: moderateScale(10),
-                                                marginLeft: scale(8)
+                                                marginLeft: scale(5)
                                             }}
                                         >
                                             {item.title}

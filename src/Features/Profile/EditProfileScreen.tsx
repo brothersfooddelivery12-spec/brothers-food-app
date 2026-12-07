@@ -9,7 +9,6 @@ import VenusAndMarsIcon from '@/assets/icon/VenusAndMarsIcon.svg'
 import CalendarPicker from '@/components/CalenderSheet'
 import GradientButton from '@/components/GradientButton'
 import ProfilePhotoPicker from "@/components/ProfilePhotoPicker"
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import * as ImagePicker from "expo-image-picker"
 import { router } from "expo-router"
@@ -22,6 +21,7 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { editUserProfile } from '../../Services/api-service'
 import { useAuthStore } from '../../Stores/auth-store'
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from '../hook/usePreventDoublePress'
 
 type Gender = "MALE" | "FEMALE" | "OTHER"
@@ -46,6 +46,7 @@ export default function EditProfileScreen(){
     const user = useAuthStore((state) => state.user)
     const updateUser = useAuthStore((state) => state.updateUser)
     const {showToast} = useToast()
+    const { COLORS } = useAppTheme()
 
     const [initialLoading, setInitialLoading] = useState(false)
     const [dateOfBirth, setDateOfBirth] = useState<string>("")

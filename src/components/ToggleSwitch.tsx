@@ -1,4 +1,4 @@
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { LinearGradient } from "expo-linear-gradient"
 import { TouchableOpacity, View } from "react-native"
 
@@ -9,6 +9,8 @@ type ToggleSwitchProps = {
 }
 
 export default function ToggleSwitch({ enabled, color=false, onPress }: ToggleSwitchProps) {
+  const { COLORS } = useAppTheme()
+
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.9}>
         {enabled ? (

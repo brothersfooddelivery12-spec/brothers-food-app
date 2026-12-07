@@ -2,7 +2,7 @@ import TransactionHistoryIcon from '@/assets/icon/MoneyFilledIcon.svg'
 import RefundIcon from '@/assets/icon/RefundIcon.svg'
 import UtensilsIcon from '@/assets/icon/UtensilIcon2.svg'
 import BankIcon from '@/assets/icon/WalletFilledIcon.svg'
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { memo } from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
@@ -40,6 +40,8 @@ type TransactionHistoryItemProps = {
 }
 
 export const TransactionHistoryItem = memo(({ item, onPress }: TransactionHistoryItemProps) => {
+    const { COLORS } = useAppTheme()
+
     const config = CATEGORY_CONFIG[item.category]
     const Icon = config.icon
 

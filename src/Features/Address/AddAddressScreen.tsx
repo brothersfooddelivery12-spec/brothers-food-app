@@ -9,7 +9,6 @@ import MapsLocationIcon from '@/assets/icon/MapsLocationIcon.svg'
 import PinLocation from '@/assets/icon/PinLocation.svg'
 import UserIcon from '@/assets/icon/UserIcon.svg'
 import GradientButton from '@/components/GradientButton'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { router, useLocalSearchParams } from "expo-router"
 import LottieView from 'lottie-react-native'
@@ -21,6 +20,7 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { addAddress, AddAddressRequest, getAddressById, updateAddress } from '../../Services/address-service'
 import { useAddressRefreshStore } from '../../Stores/address-refresh-store'
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import { AddressField } from './Components/AddressField'
 
 const ADDRESS_LABELS = [
@@ -35,6 +35,8 @@ const DEFAULT_LONGITUDE = 73.0823
 
 export default function AddAddressScreen(){
     const { showToast } = useToast()
+    const { COLORS } = useAppTheme()
+
     const { addressId } = useLocalSearchParams<{addressId?: string}>()
     const isEditMode = Boolean(addressId)
     const markAddressesDirty = useAddressRefreshStore((state) => state.markAddressesDirty)

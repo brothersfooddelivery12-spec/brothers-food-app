@@ -2,7 +2,7 @@ import AddUserIcon from '@/assets/icon/AddUserFilledIcon.svg'
 import ArrowDownIcon from "@/assets/icon/ArrowDown.svg"
 import UtensilIcon from '@/assets/icon/UtensilIcon2.svg'
 import WalletIcon from '@/assets/icon/WalletFilledIcon.svg'
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { memo, useCallback, useEffect, useState } from "react"
 import { Text, TouchableOpacity, View } from "react-native"
@@ -44,6 +44,8 @@ const ReferralStep = ({
     active = false,
     last = false
 }: ReferralStepProps) => {
+    const { COLORS } = useAppTheme()
+
     const renderIcon = () => {
         const color = completed
             ? COLORS.primaryBackgroundColor
@@ -189,12 +191,12 @@ const ReferralStep = ({
 
 const ReferralProgressContent = memo(
     ({ item }: { item: ReferralFriend }) => {
+        const { COLORS } = useAppTheme()
+
         const firstName = item.name.split(" ")[0]
 
         const firstOrderCompleted = item.status === "earned"
-
         const firstOrderActive = item.status === "pending"
-
         const rewardCompleted = item.status === "earned"
 
         return (
@@ -247,6 +249,8 @@ const ReferralProgressContent = memo(
 ReferralProgressContent.displayName = "ReferralProgressContent"
 
 const ReferralFriendCard = memo(({ item }: ReferralFriendCardProps) => {
+        const { COLORS } = useAppTheme()
+
         const [expanded, setExpanded] = useState(false)
         const progress = useSharedValue(0)
         const contentHeight = useSharedValue(0)

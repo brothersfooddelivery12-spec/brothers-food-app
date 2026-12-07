@@ -1,6 +1,6 @@
 import PlusIcon from "@/assets/icon/PlusIcon.svg"
-import { COLORS } from "@/constant/colors"
 import { ComboItem } from "@/constant/ComboData"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { Image } from "expo-image"
 import { memo, useEffect, useState } from "react"
@@ -18,6 +18,7 @@ function ComboCard({
     onAdd,
     onPress
 }: ComboCardProps) {
+    const { COLORS } = useAppTheme()
     const isInactive = !item.isActive
 
     const [imageError, setImageError] = useState(false)

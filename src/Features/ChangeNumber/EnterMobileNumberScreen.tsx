@@ -1,7 +1,6 @@
 import BackArrowIcon from '@/assets/icon/ArrowLeft.svg'
 import IndiaFlag from '@/assets/icon/India.svg'
 import GradientButton from '@/components/GradientButton'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
 import { router, useLocalSearchParams } from "expo-router"
@@ -11,8 +10,10 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { sendOtp } from '../../Services/api-service'
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 
 export default function EnterMobileNumberScreen(){
+    const { COLORS } = useAppTheme()
     const [mobileNumber, setMobileNumber] = useState("")
     const [loading, setLoading] = useState(false)
     const [mobileNumberError, setMobileNumberError] = useState(false)

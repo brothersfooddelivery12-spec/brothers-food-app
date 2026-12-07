@@ -16,6 +16,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { KeyboardProvider } from "react-native-keyboard-controller"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 
+import ThemeProvider from "@/providers/theme-provider"
 import "@/Services/notification-config"
 import "../global.css"
 
@@ -62,33 +63,35 @@ export default function RootLayout() {
 
     return (
         <GestureHandlerRootView style={{ flex: 1 }}>
-            <SafeAreaProvider>
-                <KeyboardProvider>
-                    <LoaderProvider>
-                        <ToastProvider>
-                            <AppLoader />
+            <ThemeProvider>
+                <SafeAreaProvider>
+                    <KeyboardProvider>
+                        <LoaderProvider>
+                            <ToastProvider>
+                                <AppLoader />
 
-                            <Stack
-                                screenOptions={{
-                                    headerShown: false,
-                                }}
-                            >
-                                <Stack.Screen
-                                    name="add-address"
-                                    options={{
-                                        presentation: "modal",
-                                        animation: "slide_from_bottom",
+                                <Stack
+                                    screenOptions={{
+                                        headerShown: false,
                                     }}
-                                />
-                            </Stack>
+                                >
+                                    <Stack.Screen
+                                        name="add-address"
+                                        options={{
+                                            presentation: "modal",
+                                            animation: "slide_from_bottom",
+                                        }}
+                                    />
+                                </Stack>
 
-                            <NotificationHandler />
+                                <NotificationHandler />
 
-                            <SessionExpiredModal />
-                        </ToastProvider>
-                    </LoaderProvider>
-                </KeyboardProvider>
-            </SafeAreaProvider>
+                                <SessionExpiredModal />
+                            </ToastProvider>
+                        </LoaderProvider>
+                    </KeyboardProvider>
+                </SafeAreaProvider>
+            </ThemeProvider>
         </GestureHandlerRootView>
     )
 }

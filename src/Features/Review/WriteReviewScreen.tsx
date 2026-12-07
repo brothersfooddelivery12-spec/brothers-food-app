@@ -10,7 +10,6 @@ import LeafIcon from '@/assets/icon/LeafIcon.svg'
 import UtenisilIcon from '@/assets/icon/UtensilIcon2.svg'
 import GradientButton from '@/components/GradientButton'
 import ToggleSwitch from '@/components/ToggleSwitch'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
 import * as ImagePicker from "expo-image-picker"
@@ -20,6 +19,7 @@ import { ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View } from "
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
+import { useAppTheme } from '../hook/use-app-theme'
 import RatingStars from './components/RatingStars'
 
 const REVIEW_HIGHLIGHTS = [
@@ -54,6 +54,7 @@ const MAX_REVIEW_LENGTH = 500
 const MAX_IMAGES = 10
 
 export default function WriteReviewScreen() {
+    const { COLORS, isDark } = useAppTheme()
     const insets = useSafeAreaInsets()
     const [reviewText, setReviewText] = useState("")
     const [isReviewFocused, setIsReviewFocused] = useState(false)
@@ -233,7 +234,7 @@ export default function WriteReviewScreen() {
                                 className="font-semibold uppercase"
                                 style={{
                                     fontSize: moderateScale(9),
-                                    color: COLORS.primaryColor
+                                    color: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.65) : COLORS.primaryColor
                                 }}
                             >
                                 #BR1234        

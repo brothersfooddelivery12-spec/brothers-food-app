@@ -1,6 +1,6 @@
 import PlusIcon from "@/assets/icon/PlusIcon.svg"
 import RatingIcon from '@/assets/icon/RatingIcon.svg'
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { Image } from "expo-image"
 import React, { useEffect, useState } from "react"
@@ -28,6 +28,7 @@ const RestaurantFoodCard = ({
     onPress,
     onAddPress
 }: RestaurantFoodCardProps) => {
+    const { COLORS } = useAppTheme()
     const isInactive = !item.isActive
 
     const [imageError, setImageError] = useState(false)

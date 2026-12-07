@@ -1,7 +1,6 @@
 import GoogleIcon from '@/assets/icon/Google.svg'
 import IndiaFlag from '@/assets/icon/India.svg'
 import GradientButton from "@/components/GradientButton"
-import { COLORS } from '@/constant/colors'
 import { useAuthStore } from "@/Stores/auth-store"
 import { tokenStorage } from "@/Stores/token-storage"
 import { hexToRgba } from '@/utils/hexToRgba'
@@ -12,18 +11,17 @@ import { router } from "expo-router"
 import { useEffect, useRef, useState } from "react"
 import { Animated, ImageBackground, Keyboard, StatusBar, Text, TextInput, TouchableOpacity, View } from "react-native"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import "../../config/googleSignIn"
 import { googleSignIn, sendOtp } from "../../Services/api-service"
 import { hideLoader, showLoader } from "../../Services/loader-service"
 import { useToast } from "../hook/ToastContext"
-import { usePreventDoublePress } from "../hook/usePreventDoublePress"
+import { useAppTheme } from '../hook/use-app-theme'
 
 export default function LoginScreen() {
+    const { COLORS } = useAppTheme()
     const logoScale = useRef(new Animated.Value(0.8)).current
-    const preventDoublePress = usePreventDoublePress()
-    const insets = useSafeAreaInsets()
 
     const [mobileNumber, setMobileNumber] = useState("")
     const [loading, setLoading] = useState(false)
@@ -201,11 +199,11 @@ export default function LoginScreen() {
                 <LinearGradient
                     colors={[
                         "transparent",
-                        "rgba(255,255,255,0.08)",
-                        "rgba(255,255,255,0.25)",
-                        "rgba(255,255,255,0.55)",
-                        "rgba(255,255,255,0.85)",
-                        "#FFFFFF"
+                        hexToRgba(COLORS.primaryBackgroundColor, 0.08),
+                        hexToRgba(COLORS.primaryBackgroundColor, 0.25),
+                        hexToRgba(COLORS.primaryBackgroundColor, 0.55),
+                        hexToRgba(COLORS.primaryBackgroundColor, 0.85),
+                        COLORS.primaryBackgroundColor
                     ]}
                     locations={[0, 0.25, 0.48, 0.68, 0.86, 1]}
                     style={{

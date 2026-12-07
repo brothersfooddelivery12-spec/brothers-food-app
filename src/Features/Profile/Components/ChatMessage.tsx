@@ -1,5 +1,5 @@
 import DoubleTickIcon from "@/assets/icon/DoubleTickIcon.svg"
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { Image } from "expo-image"
 import { memo } from "react"
@@ -20,6 +20,7 @@ type ChatMessageProps = {
 }
 
 function ChatMessage({ item }: ChatMessageProps) {
+    const { COLORS } = useAppTheme()
     const isUser = item.sender === "user"
 
     return (

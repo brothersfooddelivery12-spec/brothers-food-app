@@ -13,7 +13,6 @@ import StarBadgeIcon from '@/assets/icon/StarBadgeFilledIcon.svg'
 import SuccessIcon from '@/assets/icon/SuccessIcon2.svg'
 import UserIcon from '@/assets/icon/UserFilledIcon.svg'
 import WalletIcon from '@/assets/icon/WalletFilledIcon.svg'
-import { COLORS } from '@/constant/colors'
 import { invoiceItems } from '@/constant/InvoiceItemsData'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
@@ -22,9 +21,12 @@ import { FlatList, Pressable, StatusBar, Text, TouchableOpacity, View } from "re
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import OrderPriceRow from '../Cart/Components/OrderPriceRow'
+import { useAppTheme } from '../hook/use-app-theme'
 import InvoiceItem from './Components/InvoiceItem'
 
 export default function OrderInvoiceScreen() {
+    const { COLORS } = useAppTheme()
+
     return(
         <SafeAreaView
             className="flex-1"

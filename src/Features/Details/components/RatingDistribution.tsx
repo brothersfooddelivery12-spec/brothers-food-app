@@ -1,5 +1,5 @@
 import RatingIcon from '@/assets/icon/RatingIcon.svg'
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Text, View } from "react-native"
 import { moderateScale, verticalScale } from "react-native-size-matters"
@@ -10,6 +10,7 @@ interface RatingDistributionProps {
 }
 
 const RatingDistribution = ({ ratings, ratingLevels = [5, 4, 3, 2, 1] }: RatingDistributionProps) => {
+    const { COLORS } = useAppTheme()
     const totalRatings = ratings.length
 
     const getRatingCount = (rating: number) => {

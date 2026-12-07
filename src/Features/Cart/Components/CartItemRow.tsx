@@ -1,6 +1,6 @@
 import MinusIcon from '@/assets/icon/MinusSignIcon.svg'
 import PlusIcon from '@/assets/icon/PlusIcon.svg'
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { CartItem } from '@/Stores/useCartStore'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from "expo-image"
@@ -29,6 +29,8 @@ const CartItemRow = memo(
         onDecrease,
         onRemove
     }: CartItemRowProps) => {
+        const { COLORS } = useAppTheme()
+
         const isUnavailable = !isRestaurantOpen || !item.isAvailable
         const canDecrease = item.quantity > 1
 

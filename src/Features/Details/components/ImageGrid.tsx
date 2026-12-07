@@ -1,9 +1,9 @@
-import { COLORS } from "@/constant/colors";
-import { hexToRgba } from "@/utils/hexToRgba";
-import { Image } from "expo-image";
-import React, { useEffect, useState } from "react";
-import { FlatList, View } from "react-native";
-import { moderateScale } from "react-native-size-matters";
+import { useAppTheme } from "@/Features/hook/use-app-theme"
+import { hexToRgba } from "@/utils/hexToRgba"
+import { Image } from "expo-image"
+import React, { useEffect, useState } from "react"
+import { FlatList, View } from "react-native"
+import { moderateScale } from "react-native-size-matters"
 
 interface ImageGridProps {
     images?: string[];
@@ -25,6 +25,7 @@ const GridImage = ({
     size,
     borderRadius
 }: GridImageProps) => {
+    const { COLORS } = useAppTheme()
     const [imageError, setImageError] = useState(false)
 
     useEffect(() => {

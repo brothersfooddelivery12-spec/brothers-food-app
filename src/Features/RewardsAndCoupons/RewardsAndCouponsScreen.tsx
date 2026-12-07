@@ -12,15 +12,14 @@ import DiamondIcon from '@/assets/icon/DiamondIcon.svg'
 import LeafIcon from '@/assets/icon/LeafIcon.svg'
 import ChallengeIcon from '@/assets/icon/MedalFilledIcon.svg'
 import MoneyFilledIcon from '@/assets/icon/MoneyFilledIcon.svg'
-import PlusIcon from '@/assets/icon/PlusIcon.svg'
 import RefreshIcon from '@/assets/icon/RefundIcon.svg'
 import RobotIcon from '@/assets/icon/RobotIcon.svg'
 import PremiumBadgeIcon from '@/assets/icon/StarBadgeFilledIcon.svg'
 import { default as FoodIcon, default as UtensilsIcon } from '@/assets/icon/UtensilIcon2.svg'
 import SearchBar from '@/components/SearchBar'
-import { COLORS } from '@/constant/colors'
 import { Coupon, getAvailableCoupons, getCoupons, getMyRewardAccount, getMyRewardTransactions, RewardAccount, RewardTransaction, RewardTransactionType } from '@/Services/api-service'
 import { hexToRgba } from '@/utils/hexToRgba'
+import * as Clipboard from "expo-clipboard"
 import { Image } from 'expo-image'
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router"
 import LottieView from 'lottie-react-native'
@@ -29,6 +28,7 @@ import { FlatList, Pressable, ScrollView, StatusBar, Text, TouchableOpacity, Vie
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from '../hook/usePreventDoublePress'
 import CouponCard, { CouponItem } from './Components/CouponCard'
 import CouponRedeemPurchaseModal from './Components/CouponRedeemPurchaseModal '
@@ -168,40 +168,9 @@ const LOYALTY_TIERS = [
     }
 ] as const
 
-export type RedeemItem = {
-    id: string
-    title: string
-    description: string
-    points: number
-    image: any
-}
-
-export const REDEEM_ITEMS: RedeemItem[] = [
-    {
-        id: "1",
-        title: "Cashback Voucher",
-        description: "Flat ₹50 discount on orders above ₹400",
-        points: 500,
-        image: require("@/assets/images/ReedeemPointsIllustration.png"),
-    },
-    {
-        id: "2",
-        title: "Free Delivery",
-        description: "Enjoy free delivery on your next eligible order",
-        points: 350,
-        image: require("@/assets/images/ReedeemPointsIllustration.png"),
-    },
-    {
-        id: "3",
-        title: "₹100 Off",
-        description: "Get ₹100 off on orders above ₹699",
-        points: 850,
-        image: require("@/assets/images/ReedeemPointsIllustration.png"),
-    },
-]
-
 export default function RewardsAndCouponsScreen(){
     const {showToast} = useToast()
+    const { COLORS, isDark } = useAppTheme()
     const preventDoublePress = usePreventDoublePress()
 
     const [search, setsearch] = useState("")
@@ -518,6 +487,18 @@ export default function RewardsAndCouponsScreen(){
         setShowCouponModal(true)
     }, [])
 
+    const handleCopyCoupon = useCallback(async (code: string) => {
+        try {
+            await Clipboard.setStringAsync(code)
+
+            showToast(`Coupon code copied`, "success")
+        } catch (error) {
+            console.log("Copy coupon error:", error)
+
+            showToast("Unable to copy coupon code", "warning")
+        }
+    },[])
+
     useEffect(() => {
         const timer = setTimeout(() => {
             setDebouncedSearch(search)
@@ -624,13 +605,17 @@ export default function RewardsAndCouponsScreen(){
                                         paddingVertical: verticalScale(1)
                                     }}
                                 >
-                                    <CircleStarIcon width={moderateScale(19)} height={moderateScale(19)} color={COLORS.primaryColor} />
+                                    <CircleStarIcon
+                                        width={moderateScale(19)}
+                                        height={moderateScale(19)}
+                                        color={isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor}
+                                    />
 
                                     <Text
                                         className='font-semibold uppercase'
                                         style={{
                                             fontSize: moderateScale(9),
-                                            color: COLORS.primaryColor
+                                            color: isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor
                                         }}
                                     >
                                         Brothers rewards
@@ -650,17 +635,22 @@ export default function RewardsAndCouponsScreen(){
                                         right: moderateScale(1),
                                         backgroundColor: COLORS.accentLightColor,
                                         paddingRight: scale(10),
-                                        paddingLeft: scale(7),
+                                        paddingLeft: scale(10),
                                         paddingVertical: verticalScale(6),
                                         borderRadius: moderateScale(18)
                                     }}
                                 >
-                                    <PlusIcon width={moderateScale(15)} height={moderateScale(15)} color={COLORS.primaryColor} strokeWidth={2} />
+                                    {/* <PlusIcon
+                                        width={moderateScale(15)}
+                                        height={moderateScale(15)}
+                                        color={isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor}
+                                        strokeWidth={2}
+                                    /> */}
 
                                     <Text
                                         className="font-semibold"
                                         style={{
-                                            color: COLORS.primaryColor,
+                                            color: isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor,
                                             fontSize: moderateScale(11)
                                         }}
                                     >
@@ -718,7 +708,7 @@ export default function RewardsAndCouponsScreen(){
                                                 className='font-medium self-end'
                                                 style={{
                                                     fontSize: moderateScale(16),
-                                                    color: COLORS.accentColor
+                                                    color: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.75) : COLORS.accentColor
                                                 }}
                                             >
                                                 {" "}Points
@@ -733,12 +723,16 @@ export default function RewardsAndCouponsScreen(){
                                         style={{
                                             backgroundColor: hexToRgba(COLORS.primaryBackgroundColor, 0.15),
                                             borderRadius: moderateScale(18),
-                                            paddingRight: scale(6),
-                                            paddingLeft: scale(4),
+                                            paddingRight: scale(8),
+                                            paddingLeft: scale(6),
                                             paddingVertical: verticalScale(1)
                                         }}
                                     >
-                                        <CrownIcon width={moderateScale(19)} height={moderateScale(19)} color={COLORS.accentLightColor} />
+                                        <CrownIcon
+                                            width={moderateScale(19)}
+                                            height={moderateScale(19)}
+                                            color={isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.55) : COLORS.accentLightColor}
+                                        />
 
                                         <Text
                                             className='font-semibold'
@@ -761,11 +755,15 @@ export default function RewardsAndCouponsScreen(){
                                             gap: moderateScale(4),
                                             borderRadius: moderateScale(18),
                                             paddingRight: scale(8),
-                                            paddingLeft: scale(5),
+                                            paddingLeft: scale(6),
                                             paddingVertical: verticalScale(1)
                                         }}
                                     >
-                                        <DateIcon width={moderateScale(16)} height={moderateScale(16)} color={COLORS.accentLightColor} />
+                                        <DateIcon
+                                            width={moderateScale(16)}
+                                            height={moderateScale(16)}
+                                            color={isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.55) : COLORS.accentLightColor}
+                                        />
 
                                         <Text
                                             className='font-semibold'
@@ -795,13 +793,17 @@ export default function RewardsAndCouponsScreen(){
                             }}
                         >
                             <View className='flex-row gap-2 items-center '>
-                                <RobotIcon width={moderateScale(21)} height={moderateScale(21)} color={COLORS.accentColor} />
+                                <RobotIcon
+                                    width={moderateScale(21)}
+                                    height={moderateScale(21)}
+                                    color={isDark ? COLORS.primaryBackgroundColor : COLORS.accentColor}
+                                />
 
                                 <Text 
                                     className='font-semibold'
                                     style={{
                                         fontSize: moderateScale(12.5),
-                                        color: COLORS.accentColor
+                                        color: isDark ? COLORS.primaryBackgroundColor : COLORS.accentColor
                                     }}    
                                 >
                                     AI Smart Goal
@@ -821,7 +823,7 @@ export default function RewardsAndCouponsScreen(){
                                     className='font-medium'
                                     style={{
                                         fontSize: moderateScale(11),
-                                        color: COLORS.accentColor
+                                        color: isDark ? COLORS.primaryBackgroundColor : COLORS.accentColor
                                     }}
                                 >
                                     {" "}550 points away{" "}
@@ -1470,9 +1472,7 @@ export default function RewardsAndCouponsScreen(){
                                                     onApply={item => {
                                                         console.log("Apply:", item.code)
                                                     }}
-                                                    onCopy={item => {
-                                                        console.log("Copy:", item.code)
-                                                    }}
+                                                    onCopy={(coupon) => {handleCopyCoupon(coupon.id)}}
                                                 />
                                             )
                                         })}
@@ -1488,13 +1488,17 @@ export default function RewardsAndCouponsScreen(){
                                     }}
                                 >
                                     <View className='flex-row gap-2 items-center '>
-                                        <RobotIcon width={moderateScale(21)} height={moderateScale(21)} color={COLORS.accentColor} />
+                                        <RobotIcon
+                                            width={moderateScale(21)}
+                                            height={moderateScale(21)}
+                                            color={isDark ? COLORS.primaryBackgroundColor : COLORS.accentColor}
+                                        />
 
                                         <Text 
                                             className='font-semibold'
                                             style={{
                                                 fontSize: moderateScale(12.5),
-                                                color: COLORS.accentColor
+                                                color: isDark ? COLORS.primaryBackgroundColor : COLORS.accentColor
                                             }}    
                                         >
                                             Smart Recommendation
@@ -1514,7 +1518,7 @@ export default function RewardsAndCouponsScreen(){
                                             className='font-medium'
                                             style={{
                                                 fontSize: moderateScale(11),
-                                                color: COLORS.accentColor
+                                                color: isDark ? COLORS.primaryBackgroundColor : COLORS.accentColor
                                             }}
                                         >
                                             {" "}SAVE100{" "}

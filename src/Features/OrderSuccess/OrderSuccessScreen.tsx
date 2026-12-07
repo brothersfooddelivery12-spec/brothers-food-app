@@ -2,7 +2,6 @@ import BackArrowIcon from '@/assets/icon/ArrowLeft.svg'
 import InvoiceIcon from '@/assets/icon/InvoiceIcon.svg'
 import LocationIcon from '@/assets/icon/LocationIcon2.svg'
 import ReorderIcon from '@/assets/icon/ReorderIcon.svg'
-import { COLORS } from '@/constant/colors'
 import { formatOrderId } from '@/utils/formatOrderID'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { router, useLocalSearchParams } from "expo-router"
@@ -11,36 +10,39 @@ import { useMemo } from 'react'
 import { ScrollView, StatusBar, Text, TouchableOpacity, useWindowDimensions, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
-
-const ORDER_STATUSES = [
-    {
-        id: "placed",
-        label: "Placed",
-        color: COLORS.activeStatusTextColor
-    },
-    {
-        id: "confirmed",
-        label: "Confirmed",
-        color: "#22A06B",
-    },
-    {
-        id: "preparing",
-        label: "Preparing",
-        color: "#F59E0B",
-    },
-    {
-        id: "pickedUp",
-        label: "Picked Up",
-        color: "#3B82F6",
-    },
-    {
-        id: "onTheWay",
-        label: "On the Way",
-        color: "#8B5CF6",
-    },
-]
+import { useAppTheme } from '../hook/use-app-theme'
 
 export default function OrderSuccessScreen() {
+    const { COLORS } = useAppTheme()
+
+    const ORDER_STATUSES = [
+        {
+            id: "placed",
+            label: "Placed",
+            color: COLORS.activeStatusTextColor
+        },
+        {
+            id: "confirmed",
+            label: "Confirmed",
+            color: "#22A06B",
+        },
+        {
+            id: "preparing",
+            label: "Preparing",
+            color: "#F59E0B",
+        },
+        {
+            id: "pickedUp",
+            label: "Picked Up",
+            color: "#3B82F6",
+        },
+        {
+            id: "onTheWay",
+            label: "On the Way",
+            color: "#8B5CF6",
+        },
+    ]
+
     const {
         orderId,
         restaurantId,

@@ -1,7 +1,7 @@
 import ClockIcon from "@/assets/icon/ClockIcon3.svg"
 import InfoIcon from "@/assets/icon/InformationCircleIcon.svg"
 import UtensilsIcon from "@/assets/icon/UtensilIcon2.svg"
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { memo } from "react"
 import { Text, TouchableOpacity, View } from "react-native"
@@ -27,10 +27,10 @@ function RewardCouponCard({
     onPurchase,
     onGet,
     showActionButton = true,
-    cutoutColor = COLORS.primaryBackgroundColor,
     variant = "default"
 }: RewardCouponCardProps) {
-
+    const { COLORS, isDark } = useAppTheme()
+    
     const isModal = variant === "modal"
 
     const NoteIcon =
@@ -97,9 +97,7 @@ function RewardCouponCard({
                     className="self-start flex-row items-center"
                     style={{
                         gap: scale(isModal ? 4 : 8),
-                        backgroundColor: item.featured
-                            ? COLORS.accentLightColor
-                            : hexToRgba(COLORS.accentColor, 0.15),
+                        backgroundColor: hexToRgba(COLORS.accentColor, 0.15),
                         paddingHorizontal: scale(isModal ? 7 : 8),
                         paddingVertical: verticalScale(isModal ? 3 : 4),
                         borderRadius: moderateScale(20)
@@ -215,7 +213,7 @@ function RewardCouponCard({
                     pointerEvents="none"
                     className="absolute"
                     style={{
-                        backgroundColor: cutoutColor,
+                        backgroundColor: COLORS.primaryBackgroundColor,
                         top: -moderateScale(isModal ? 9 : 11),
                         left: -moderateScale(isModal ? 9 : 11),
                         width: moderateScale(isModal ? 18 : 22),
@@ -229,7 +227,7 @@ function RewardCouponCard({
                     pointerEvents="none"
                     className="absolute"
                     style={{
-                        backgroundColor: cutoutColor,
+                        backgroundColor: COLORS.primaryBackgroundColor,
                         bottom: -moderateScale(isModal ? 9 : 11),
                         left: -moderateScale(isModal ? 9 : 11),
                         width: moderateScale(isModal ? 18 : 22),

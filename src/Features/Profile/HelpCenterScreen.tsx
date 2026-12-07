@@ -10,13 +10,13 @@ import BotIcon from '@/assets/icon/RobotIcon.svg'
 import AccountSettingsIcon from '@/assets/icon/UserFilledIcon.svg'
 import UtensilsIcon from '@/assets/icon/UtensilIcon2.svg'
 import SearchBar from '@/components/SearchBar'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { router } from "expo-router"
 import { useEffect, useState } from 'react'
 import { FlatList, StatusBar, Text, TouchableOpacity, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
+import { useAppTheme } from '../hook/use-app-theme'
 import FAQCard, { FAQItem } from './Components/FAQCard'
 import HelpCenterCard, { HelpCenterItem } from './Components/HelpCenterCard'
 import SupportRequestCard, { SupportRequest } from './Components/SupportRequestCard'
@@ -154,6 +154,8 @@ const SUPPORT_REQUESTS: SupportRequest[] = [
 ]
 
 export default function HelpCenterScreen(){
+    const { COLORS, isDark } = useAppTheme()
+
     const [search, setsearch] = useState("")
     const [debouncedSearch, setDebouncedSearch] = useState("")
 
@@ -250,7 +252,7 @@ export default function HelpCenterScreen(){
                                 className="font-semibold uppercase"
                                 style={{
                                     fontSize: moderateScale(10),
-                                    color: COLORS.primaryColor
+                                    color: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.75) : COLORS.primaryColor
                                 }}
                             >
                                 SUPPORT 24/7
@@ -366,7 +368,7 @@ export default function HelpCenterScreen(){
                                                         item.featured
                                                             ? COLORS.primaryBackgroundColor
                                                             : item.id === "2"
-                                                            ? COLORS.primaryColor
+                                                            ? isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor
                                                             : COLORS.primaryTextColor
                                                     }
                                                 />
@@ -385,7 +387,7 @@ export default function HelpCenterScreen(){
                                                         className="font-bold"
                                                         style={{
                                                             fontSize: moderateScale(7),
-                                                            color: COLORS.primaryColor
+                                                            color: isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor
                                                         }}
                                                     >
                                                         {item.badge}

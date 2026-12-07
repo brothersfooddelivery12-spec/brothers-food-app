@@ -3,7 +3,6 @@ import LocateFixedIcon from "@/assets/icon/LocateFixedIcon.svg"
 import LocationIcon from "@/assets/icon/LocationIcon3.svg"
 import { LoadingDots } from '@/components/LoadingDots'
 import SearchBar from "@/components/SearchBar"
-import { COLORS } from '@/constant/colors'
 import { useLocationStore } from "@/Stores/locationStore"
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Camera, CameraRef, Map, MapRef, UserLocation } from "@maplibre/maplibre-react-native"
@@ -15,6 +14,7 @@ import { Alert, Keyboard, Linking, Platform, ScrollView, StatusBar, Text, Toucha
 import { TextInput } from "react-native-gesture-handler"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
+import { useAppTheme } from '../hook/use-app-theme'
 
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty"
 
@@ -94,6 +94,7 @@ const buildAddressLine = (address: Location.LocationGeocodedAddress) => {
 }
 
 export default function MapLocationScreen() {
+    const { COLORS } = useAppTheme()
     const {focusSearch} = useLocalSearchParams<{focusSearch?: string}>()
     const searchInputRef = useRef<TextInput>(null)
 

@@ -7,7 +7,7 @@ import ProfileOutlineIcon from '@/assets/icon/ProfileOutlineIcon.svg'
 import SearchFilledIcon from '@/assets/icon/SearchFilledIcon.svg'
 import SearchOulineIcon from '@/assets/icon/SearchOutline.svg'
 import ShoppingBagIcon from '@/assets/icon/ShoppingBagIcon.svg'
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { BottomTabBarProps } from "expo-router/build/react-navigation/bottom-tabs"
 import { Pressable, Text, View } from "react-native"
@@ -15,7 +15,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { moderateScale, verticalScale } from "react-native-size-matters"
 
 export default function BottomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+    const { COLORS } = useAppTheme()
     const insets = useSafeAreaInsets()
+
     const visibleRoutes = state.routes.filter(
         (route) => route.name !== "order"
     )

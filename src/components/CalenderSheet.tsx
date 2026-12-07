@@ -1,6 +1,6 @@
 import ArrowLeftIcon from '@/assets/icon/ArrowLeft.svg'
 import ArrowRightIcon from '@/assets/icon/ArrowRight.svg'
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { useEffect, useState } from "react"
 import { Modal, Text, TouchableOpacity, View } from "react-native"
@@ -53,6 +53,7 @@ export default function CalendarPicker({
   pastDisable = false,
   action = "OK",
 }: Props) {
+  const { COLORS } = useAppTheme()
   const today: Date = stripTime(new Date())
 
   const [calYear, setCalYear] = useState<number>(today.getFullYear())

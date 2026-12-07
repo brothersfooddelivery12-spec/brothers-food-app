@@ -3,7 +3,7 @@ import QuoteIcon from '@/assets/icon/QuoteIcon.svg'
 import ThumbsUpFilled from '@/assets/icon/ThumbsUpFilled.svg'
 import ThumbsUpOutline from '@/assets/icon/ThumbsUpOutline.svg'
 import RatingStars from "@/components/RatingStars"
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from "expo-image"
 import React, { useState } from "react"
@@ -26,6 +26,7 @@ interface RestaurantReviewCardProps {
 }
 
 const RestaurantReviewCard = ({ review }: RestaurantReviewCardProps) => {
+    const { COLORS, isDark } = useAppTheme()
     const [isHelpful, setIsHelpful] = useState(false)
 
     return (
@@ -89,7 +90,7 @@ const RestaurantReviewCard = ({ review }: RestaurantReviewCardProps) => {
                             className="font-semibold uppercase"
                             style={{
                                 fontSize: moderateScale(8.5),
-                                color: COLORS.primaryColor
+                                color: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.65) : COLORS.primaryColor
                             }}
                         >
                             {review.badge}

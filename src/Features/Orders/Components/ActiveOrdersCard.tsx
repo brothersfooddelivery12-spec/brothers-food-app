@@ -8,7 +8,7 @@ import LocationIcon from '@/assets/icon/LocationIcon3.svg'
 import MoneyIcon from '@/assets/icon/MoneyIcon.svg'
 import SuccessIcon from '@/assets/icon/SuccessIcon2.svg'
 import TimerIcon from "@/assets/icon/TimerIcon.svg"
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { OrderStatusType } from '@/Services/api-service'
 import { formatOrderId } from '@/utils/formatOrderID'
 import { hexToRgba } from '@/utils/hexToRgba'
@@ -122,6 +122,8 @@ const ActiveOrderCard = ({
     onTrackOrder,
     onContactRider
 }: ActiveOrderCardProps) => {
+    const { COLORS, isDark } = useAppTheme()
+
     const StatusIcon = STATUS_ICONS[status]
     const statusLabel = getStatusLabel(status)
 
@@ -282,11 +284,18 @@ const ActiveOrderCard = ({
                             borderRadius: moderateScale(12)
                         }}
                     >   
-                        <StatusIcon width={moderateScale(15)} height={moderateScale(15)} color={isCancelled ? COLORS.dangerTextColor : COLORS.primaryColor} strokeWidth={1.5} />
+                        <StatusIcon
+                            width={moderateScale(15)}
+                            height={moderateScale(15)}
+                            color={isCancelled ? COLORS.dangerTextColor : isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.75) : COLORS.primaryColor}
+                            strokeWidth={1.5}
+                        />
 
                         <Text
                             className="font-medium"
-                            style={{ fontSize: moderateScale(10), color: isCancelled ? COLORS.dangerTextColor : COLORS.primaryColor }}
+                            style={{
+                                fontSize: moderateScale(10),
+                                color: isCancelled ? COLORS.dangerTextColor : isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.75) : COLORS.primaryColor }}
                         >
                             {statusLabel}
                         </Text>

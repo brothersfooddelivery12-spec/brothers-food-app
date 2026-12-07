@@ -1,6 +1,5 @@
 import RefreshIcon from '@/assets/icon/RefreshIcon.svg'
 import GradientButton from "@/components/GradientButton"
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
 import { LinearGradient } from "expo-linear-gradient"
@@ -15,10 +14,10 @@ import { hideLoader, showLoader } from '../../Services/loader-service'
 import { useAuthStore } from "../../Stores/auth-store"
 import { tokenStorage } from '../../Stores/token-storage'
 import { useToast } from "../hook/ToastContext"
-import { usePreventDoublePress } from "../hook/usePreventDoublePress"
+import { useAppTheme } from '../hook/use-app-theme'
 
 export default function VerifyOtpScreen() {
-    const preventDoublePress = usePreventDoublePress()
+    const { COLORS } = useAppTheme()
     const {showToast} = useToast()
     const logoScale = useRef(new Animated.Value(0.8)).current
     const otpInputRef = useRef<TextInput>(null)
@@ -187,7 +186,10 @@ export default function VerifyOtpScreen() {
     }, [])
 
     return(
-        <View className="flex-1 bg-[#FFFFFF]">
+        <View
+            className="flex-1"
+            style={{ backgroundColor: COLORS.primaryBackgroundColor }}
+        >
             <StatusBar
                 translucent
                 backgroundColor="transparent"
@@ -224,11 +226,11 @@ export default function VerifyOtpScreen() {
                 <LinearGradient
                     colors={[
                         "transparent",
-                        "rgba(255,255,255,0.08)",
-                        "rgba(255,255,255,0.25)",
-                        "rgba(255,255,255,0.55)",
-                        "rgba(255,255,255,0.85)",
-                        "#FFFFFF"
+                        hexToRgba(COLORS.primaryBackgroundColor, 0.08),
+                        hexToRgba(COLORS.primaryBackgroundColor, 0.25),
+                        hexToRgba(COLORS.primaryBackgroundColor, 0.55),
+                        hexToRgba(COLORS.primaryBackgroundColor, 0.85),
+                        COLORS.primaryBackgroundColor
                     ]}
                     locations={[0, 0.25, 0.48, 0.68, 0.86, 1]}
                     style={{

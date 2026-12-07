@@ -1,5 +1,5 @@
 import ArrowDownIcon from "@/assets/icon/ArrowDown.svg"
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { memo, useCallback, useEffect, useState } from "react"
 import { Text, TouchableOpacity, View } from "react-native"
@@ -17,6 +17,7 @@ type FAQCardProps = {
 }
 
 const FAQCard = memo(({ item }: FAQCardProps) => {
+    const { COLORS } = useAppTheme()
     const [expanded, setExpanded] = useState(false)
 
     const progress = useSharedValue(0)

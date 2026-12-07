@@ -1,11 +1,11 @@
-import CloseIcon from '@/assets/icon/CancelCircleIcon2.svg';
-import SearchIcon from "@/assets/icon/SearchOutline.svg";
-import { COLORS } from '@/constant/colors';
-import { hexToRgba } from '@/utils/hexToRgba';
-import { forwardRef, memo } from "react";
-import { StyleProp, TextInput, TextInputProps, TouchableOpacity, View, ViewStyle } from "react-native";
-import { moderateScale, scale, verticalScale, } from "react-native-size-matters";
-import { SvgProps } from "react-native-svg";
+import CloseIcon from '@/assets/icon/CancelCircleIcon2.svg'
+import SearchIcon from "@/assets/icon/SearchOutline.svg"
+import { useAppTheme } from '@/Features/hook/use-app-theme'
+import { hexToRgba } from '@/utils/hexToRgba'
+import { forwardRef, memo } from "react"
+import { StyleProp, TextInput, TextInputProps, TouchableOpacity, View, ViewStyle } from "react-native"
+import { moderateScale, scale, verticalScale, } from "react-native-size-matters"
+import { SvgProps } from "react-native-svg"
 
 type IconComponent = React.ComponentType<
     SvgProps & {
@@ -49,12 +49,12 @@ const SearchBar = forwardRef<TextInput, SearchBarProps>(
         value,
         onChangeText,
 
-        backgroundColor = COLORS.secondaryBackgroundColor,
         placeholder = "Search...",
         LeftIcon = SearchIcon,
         RightIcon,
-        leftIconColor = COLORS.primaryColor,
-        rightIconColor = COLORS.primaryColor,
+        backgroundColor,
+        leftIconColor,
+        rightIconColor,
         onRightPress,
         onClear,
         showClear = false,
@@ -70,6 +70,11 @@ const SearchBar = forwardRef<TextInput, SearchBarProps>(
     },
     ref
 ) => {
+        const { COLORS } = useAppTheme()
+        const searchBackgroundColor = backgroundColor ?? COLORS.secondaryBackgroundColor
+        const searchLeftIconColor = leftIconColor ?? COLORS.primaryColor
+        const searchRightIconColor = rightIconColor ?? COLORS.primaryColor
+
         const handleClear = () => {
             onChangeText("")
 
@@ -87,7 +92,7 @@ const SearchBar = forwardRef<TextInput, SearchBarProps>(
                     style={[
                         {   
                             borderColor: hexToRgba(COLORS.primaryTextColor, 0.1),
-                            backgroundColor: backgroundColor,
+                            backgroundColor: searchBackgroundColor,
                             borderWidth: moderateScale(0.5),
                             borderRadius: moderateScale(22),
                             paddingHorizontal: scale(13),
@@ -99,7 +104,7 @@ const SearchBar = forwardRef<TextInput, SearchBarProps>(
                     ]}
                 >
 
-                    <LeftIcon width={moderateScale(22)} height={moderateScale(22)} color={leftIconColor} strokeWidth={2} />
+                    <LeftIcon width={moderateScale(22)} height={moderateScale(22)} color={searchLeftIconColor} strokeWidth={2} />
 
                     <TextInput
                         ref={ref}
@@ -148,7 +153,7 @@ const SearchBar = forwardRef<TextInput, SearchBarProps>(
                         style={[
                             {
                                 borderColor: hexToRgba(COLORS.primaryTextColor, 0.1),
-                                backgroundColor: backgroundColor,
+                                backgroundColor: searchBackgroundColor,
                                 borderWidth: moderateScale(0.5),
                                 width: moderateScale(52),
                                 height: moderateScale(52),
@@ -159,7 +164,7 @@ const SearchBar = forwardRef<TextInput, SearchBarProps>(
                             rightButtonStyle
                         ]}
                     >
-                        <RightIcon width={moderateScale(24)} height={moderateScale(24)} color={rightIconColor} strokeWidth={1.5} />
+                        <RightIcon width={moderateScale(24)} height={moderateScale(24)} color={searchRightIconColor} strokeWidth={1.5} />
                     </TouchableOpacity>
                 )}
             </View>

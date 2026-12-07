@@ -1,6 +1,6 @@
 import CallIcon from '@/assets/icon/CallOutlineIcon.svg'
 import EllipsisVerticalIcon from "@/assets/icon/EllipsisVerticalIcon.svg"
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { Address } from '@/Services/address-service'
 import { hexToRgba } from '@/utils/hexToRgba'
 import React, { memo } from "react"
@@ -23,6 +23,8 @@ function SavedAddressCard({
     onMenuPress,
     menuAnchorRef
 }: SavedAddressCardProps) {
+    const { COLORS } = useAppTheme()
+
     const formattedAddress = [
         item.address_line,
         item.landmark,

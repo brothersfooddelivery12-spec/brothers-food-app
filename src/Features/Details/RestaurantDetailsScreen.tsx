@@ -12,7 +12,6 @@ import StoreIcon from '@/assets/icon/StoreIcon.svg'
 import FoodIcon from '@/assets/icon/UtensilIcon2.svg'
 import VerifiedIcon from '@/assets/icon/VerifiedIcon.svg'
 import WalletIcon from '@/assets/icon/WalletIcon.svg'
-import { COLORS } from '@/constant/colors'
 import { popularitems } from "@/constant/PopularItemData"
 import { restaurantsOffers } from "@/constant/restaurantOfferCardData"
 import { addRestaurantToFavorites, removeRestaurantFromFavorites } from '@/Services/favorite-service'
@@ -32,6 +31,7 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { getMenuByCategory, getRestaurantById, getRestaurantCategories, getRestaurantMenu, PopularMenu, RestaurantCategory, RestaurantDetails } from '../../Services/api-service'
 import { useCartStore } from '../../Stores/useCartStore'
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from "../hook/usePreventDoublePress"
 import ImageGrid from "./components/ImageGrid"
 import RatingDistribution from "./components/RatingDistribution"
@@ -47,13 +47,6 @@ const TAB_TITLES = {
     Recommended: "Recommended Items",
     "Main Course": "Main Course",
 }
-
-const FODD_IMAGES = [
-    "https://i.pinimg.com/736x/7f/d5/bb/7fd5bb5cdc861b4b044b6e9770d66fb8.jpg",
-    "https://i.pinimg.com/736x/81/87/48/8187485c2f76c5bca3e7e98e0f90254a.jpg",
-    "https://i.pinimg.com/1200x/4a/f2/05/4af205d49fed2c4c9d8da12e97ba439f.jpg",
-    "https://i.pinimg.com/736x/8f/b0/4f/8fb04fb82290f6b61a73c304f5137432.jpg",
-]
 
 const USER_RATINGS = [
     5,
@@ -123,6 +116,7 @@ const SimialrRestaurants = [
 ]
 
 export default function RestaurantDetailsScreen() {
+    const { COLORS } = useAppTheme()
     const { restaurantId } = useLocalSearchParams<{restaurantId: string}>()
     const preventDoublePress = usePreventDoublePress()
     const {showToast} = useToast()

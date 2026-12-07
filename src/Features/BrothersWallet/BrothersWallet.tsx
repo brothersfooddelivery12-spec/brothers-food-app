@@ -7,7 +7,6 @@ import RefundIcon from '@/assets/icon/RefundIcon.svg'
 import SendIcon from '@/assets/icon/SendHorizontalIcon.svg'
 import TransactionHistoryIcon from '@/assets/icon/TransactionHistoryIcon.svg'
 import WalletIcon from '@/assets/icon/WalletFilledIcon.svg'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
 import { router, useFocusEffect } from "expo-router"
@@ -18,6 +17,7 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { getMyWallet, getMyWalletTransactions, Wallet, WalletTransaction } from '../../Services/wallet-service'
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from '../hook/usePreventDoublePress'
 import { TransactionHistory, TransactionHistoryItem } from './Components/TransactionHistoryItem'
 
@@ -71,6 +71,8 @@ const TRANSACTIONS_CATEGORIES = [
 ]
 
 export default function BrothersWalletScreen(){
+    const { COLORS, isDark } = useAppTheme()
+
     const {showToast} = useToast()
     const preventDoublePress = usePreventDoublePress()
     
@@ -445,12 +447,11 @@ export default function BrothersWalletScreen(){
                                 borderRadius: moderateScale(22),
                                 marginTop: verticalScale(10),
                                 paddingHorizontal: scale(18),
-                                paddingVertical: verticalScale(18),
-                                minHeight: verticalScale(125)
+                                paddingVertical: verticalScale(18)
                             }}
                         >
                             <View
-                                className="flex-1 mt-2"
+                                className="flex-1 mt-1"
                                 style={{ minWidth: 0 }}
                             >
                                 <Text
@@ -507,7 +508,7 @@ export default function BrothersWalletScreen(){
                                     style={{
                                         color: hexToRgba(COLORS.primaryBackgroundColor, 0.65),
                                         fontSize: moderateScale(11.5),
-                                        marginTop: verticalScale(6)
+                                        marginTop: verticalScale(4)
                                     }}
                                 >
                                     Wallet ID
@@ -517,7 +518,7 @@ export default function BrothersWalletScreen(){
                                     className="font-semibold uppercase"
                                     numberOfLines={1}
                                     style={{
-                                        color: COLORS.accentColor,
+                                        color: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.75) : COLORS.accentColor,
                                         fontSize: moderateScale(12.5),
                                         marginTop: verticalScale(3)
                                     }}
@@ -529,7 +530,7 @@ export default function BrothersWalletScreen(){
                             <View
                                 className="items-end justify-center"
                                 style={{
-                                    width: moderateScale(135),
+                                    width: moderateScale(125),
                                     marginLeft: scale(6),
                                     marginRight: -moderateScale(15)
                                 }}
@@ -539,8 +540,8 @@ export default function BrothersWalletScreen(){
                                     contentFit="contain"
                                     cachePolicy="memory-disk"
                                     style={{
-                                        width: moderateScale(165),
-                                        height: moderateScale(115)
+                                        width: moderateScale(145),
+                                        height: moderateScale(95)
                                     }}
                                 />
                             </View>

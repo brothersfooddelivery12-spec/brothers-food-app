@@ -4,7 +4,7 @@ import CalendarIcon from "@/assets/icon/DateIcon.svg"
 import HourglassIcon from '@/assets/icon/HourglassIcon.svg'
 import CheckIcon from "@/assets/icon/SuccessIcon2.svg"
 import TicketIcon from "@/assets/icon/TicketIcon.svg"
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { Text, TouchableOpacity, View } from "react-native"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
@@ -26,30 +26,32 @@ type SupportRequestCardProps = {
     onPress?: (item: SupportRequest) => void
 }
 
-const STATUS_CONFIG = {
-    in_progress: {
-        label: "IN PROGRESS",
-        color: "#F8D56A",
-        textColor: COLORS.secondaryColor,
-        backgroundColor: hexToRgba(COLORS.accentColor, 0.15)
-    },
-
-    resolved: {
-        label: "RESOLVED",
-        color: "#4D9151",
-        textColor: COLORS.activeStatusTextColor,
-        backgroundColor: COLORS.activeStatusBackgroundColor
-    },
-
-    rejected: {
-        label: "REJECTED",
-        color: "#DC2626",
-        textColor: COLORS.dangerTextColor,
-        backgroundColor: COLORS.dangerBackgroundColor
-    },
-} as const
-
 export default function SupportRequestCard({ item, onPress }: SupportRequestCardProps) {
+    const { COLORS } = useAppTheme()
+
+    const STATUS_CONFIG = {
+        in_progress: {
+            label: "IN PROGRESS",
+            color: COLORS.secondaryColor,
+            textColor: COLORS.secondaryColor,
+            backgroundColor: hexToRgba(COLORS.accentColor, 0.2)
+        },
+
+        resolved: {
+            label: "RESOLVED",
+            color: COLORS.activeStatusTextColor,
+            textColor: COLORS.activeStatusTextColor,
+            backgroundColor: COLORS.activeStatusBackgroundColor
+        },
+
+        rejected: {
+            label: "REJECTED",
+            color: COLORS.dangerTextColor,
+            textColor: COLORS.dangerTextColor,
+            backgroundColor: COLORS.dangerBackgroundColor
+        }
+    } as const
+
     const status = STATUS_CONFIG[item.status]
 
     const renderStatusIcon = () => {
@@ -109,7 +111,7 @@ export default function SupportRequestCard({ item, onPress }: SupportRequestCard
                             ) : item.status === "rejected" ? (
                                 <CloseIcon width={moderateScale(21)} height={moderateScale(21)} color={status.color} strokeWidth={1.8} />
                             ) : (
-                                <TicketIcon width={moderateScale(21)} height={moderateScale(21)} color="#3F2516" strokeWidth={1.8} />
+                                <TicketIcon width={moderateScale(21)} height={moderateScale(21)} color={status.color} strokeWidth={1.8} />
                             )}
                         </View>
 

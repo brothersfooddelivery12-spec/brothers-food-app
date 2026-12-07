@@ -1,4 +1,4 @@
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import React, { memo } from "react"
 import { Text, View } from "react-native"
@@ -18,6 +18,7 @@ type HelpCenterCardProps = {
 }
 
 function HelpCenterCard({ item }: HelpCenterCardProps) {
+    const { COLORS } = useAppTheme()
     const Icon = item.icon
 
     return (

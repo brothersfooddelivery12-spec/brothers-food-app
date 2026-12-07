@@ -4,7 +4,7 @@ import FavouriteIconFilled from "@/assets/icon/FavouriteFilledIcon.svg"
 import FavouriteIcon from "@/assets/icon/FavouriteIconOutline.svg"
 import RatingIcon from "@/assets/icon/RatingIcon.svg"
 import TimerIcon from "@/assets/icon/TimerIcon.svg"
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { usePreventDoublePress } from "@/Features/hook/usePreventDoublePress"
 import { hexToRgba } from '@/utils/hexToRgba'
 import { formatRestaurantTime } from "@/utils/time-utils"
@@ -45,6 +45,7 @@ interface FavRestaurantCardProps {
 }
 
 const FavRestaurantCard = ({ restaurant, onPress, onFavouritePress, isFavourite }: FavRestaurantCardProps) => {
+    const { COLORS } = useAppTheme()
     const preventDoublePress = usePreventDoublePress()
 
     const isInactive = !restaurant.isOpen

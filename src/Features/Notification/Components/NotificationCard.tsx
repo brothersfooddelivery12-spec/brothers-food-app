@@ -1,25 +1,22 @@
 import CallIcon from "@/assets/icon/CallFilledIcon.svg"
+import TrashIcon from '@/assets/icon/DeleteIcon.svg'
 import RiderIcon from "@/assets/icon/DeliveryIcon.svg"
 import NotificationIcon from '@/assets/icon/NotificationIcon.svg'
 import TagIcon from '@/assets/icon/OfferIcon.svg'
 import ReceiptIcon from "@/assets/icon/OrderIcon.svg"
-import { COLORS } from "@/constant/colors"
+import CheckIcon from '@/assets/icon/SuccessIcon2.svg'
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { formatNotificationTime } from "@/utils/notificationUtils"
 import { Image } from "expo-image"
 import { memo } from "react"
 import { Text, TouchableOpacity, View } from "react-native"
+import { Swipeable } from "react-native-gesture-handler"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 
 export type NotificationItem = {
     id: string
-    type:
-        | "default"
-        | "order"
-        | "payment"
-        | "restaurant"
-        | "flash_sale"
-
+    type: "default" | "order" | "payment" | "restaurant" | "flash_sale"
     title: string
     description: string
     createdAt: string
@@ -33,20 +30,17 @@ export type NotificationItem = {
 type NotificationCardProps = {
     item: NotificationItem
 
+    onDelete?: (item: NotificationItem) => void
+    onMarkAsRead?: (item: NotificationItem) => void
+
     onTrackOrder?: () => void
     onCallRider?: () => void
     onViewInvoice?: () => void
-
-    onExploreRestaurant?: (
-        item: NotificationItem
-    ) => void
-
-    onClaimOffer?: (
-        item: NotificationItem
-    ) => void
+    onExploreRestaurant?: (item: NotificationItem) => void
+    onClaimOffer?: (item: NotificationItem) => void
 }
 
-function NotificationCard({
+function NotificationCardContent({
     item,
     onTrackOrder,
     onCallRider,
@@ -54,6 +48,8 @@ function NotificationCard({
     onClaimOffer,
     onExploreRestaurant
 }: NotificationCardProps) {
+    const { COLORS } = useAppTheme()
+
     if (item.type === "restaurant") {
         return (
             <View
@@ -547,6 +543,91 @@ function NotificationCard({
     }
 
     return null
+}
+
+function NotificationCard(props: NotificationCardProps) {
+    const { item, onDelete, onMarkAsRead } = props
+    const { COLORS } = useAppTheme()
+
+    return (
+        <Swipeable
+            renderRightActions={() => (
+                <View
+                    className="flex-row items-stretch"
+                    style={{
+                        width: item.unread ? scale(158) : scale(78),
+                        marginLeft: scale(8),
+                        gap: scale(8)
+                    }}
+                >
+                    {item.unread === true && (
+                        <TouchableOpacity
+                            activeOpacity={0.85}
+                            onPress={() => onMarkAsRead?.(item)}
+                            className="items-center justify-center"
+                            style={{
+                                width: scale(75),
+                                backgroundColor: COLORS.primaryColor,
+                                borderRadius: moderateScale(20)
+                            }}
+                        >
+                            <CheckIcon
+                                width={moderateScale(22)}
+                                height={moderateScale(22)}
+                                color={COLORS.primaryBackgroundColor}
+                                strokeWidth={1.8}
+                            />
+
+                            <Text
+                                className="font-semibold"
+                                style={{
+                                    color: COLORS.primaryBackgroundColor,
+                                    fontSize: moderateScale(10),
+                                    marginTop: verticalScale(5)
+                                }}
+                            >
+                                Mark Read
+                            </Text>
+                        </TouchableOpacity>
+                    )}
+
+                    <TouchableOpacity
+                        activeOpacity={0.85}
+                        onPress={() => onDelete?.(item)}
+                        className="items-center justify-center"
+                        style={{
+                            width: scale(75),
+                            backgroundColor: COLORS.errorTextColor,
+                            borderRadius: moderateScale(20)
+                        }}
+                    >
+                        <TrashIcon
+                            width={moderateScale(22)}
+                            height={moderateScale(22)}
+                            color={COLORS.primaryBackgroundColor}
+                            strokeWidth={1.8}
+                        />
+
+                        <Text
+                            className="font-semibold"
+                            style={{
+                                color: COLORS.primaryBackgroundColor,
+                                fontSize: moderateScale(10),
+                                marginTop: verticalScale(5)
+                            }}
+                        >
+                            Delete
+                        </Text>
+                    </TouchableOpacity>
+                </View>
+            )}
+            overshootRight={false}
+            rightThreshold={40}
+            friction={2}
+        >
+            <NotificationCardContent {...props} />
+        </Swipeable>
+    )
 }
 
 export default memo(NotificationCard)

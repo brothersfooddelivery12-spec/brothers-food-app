@@ -1,7 +1,7 @@
 import PlusIcon from "@/assets/icon/PlusIcon.svg"
 import RatingIcon from '@/assets/icon/RatingIcon.svg'
-import { COLORS } from "@/constant/colors"
 import { MenuItemRestaurant } from "@/Features/Home/components/FoodCard"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { Image } from "expo-image"
 import React, { useEffect, useState } from "react"
@@ -36,6 +36,7 @@ const RestaurantMenuItemCard = ({
     onPress,
     onAddPress
 }: RestaurantMenuItemCardProps) => {
+    const { COLORS, isDark } = useAppTheme()
     const isInactive = !item.isAvailable
 
     const [imageError, setImageError] = useState(false)
@@ -142,7 +143,7 @@ const RestaurantMenuItemCard = ({
                                 className="font-semibold uppercase"
                                 style={{
                                     fontSize: moderateScale(9),
-                                    color: COLORS.primaryColor
+                                    color: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.65) : COLORS.primaryColor
                                 }}
                             >
                                 {item.tag}

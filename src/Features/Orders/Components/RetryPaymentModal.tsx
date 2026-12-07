@@ -1,9 +1,9 @@
 import ClockFilledIcon from '@/assets/icon/ClockFilledIcon.svg'
 import ClockIcon from '@/assets/icon/ClockIcon3.svg'
 import LocationIcon from '@/assets/icon/LocationIcon3.svg'
-import { COLORS } from '@/constant/colors'
 import { getUpiAppIcon, getUpiAppName } from '@/Features/Checkout/CheckoutScreen'
 import { useToast } from '@/Features/hook/ToastContext'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { CashfreePaymentError, useCashfreeUpi } from '@/Features/hook/useCashfreeUpi'
 import { retryOrderPayment, verifyCashfreePayment } from '@/Services/api-service'
 import { SavedPaymentMethod, usePaymentMethodStore } from '@/Stores/usePaymentMethodStore'
@@ -102,6 +102,7 @@ const RetryPaymentModal = memo(({
     onCancel,
     onPaymentSuccess
 }: RetryPaymentModalProps) => {
+    const { COLORS } = useAppTheme()
     const insets = useSafeAreaInsets()
     const {showToast} = useToast()
 

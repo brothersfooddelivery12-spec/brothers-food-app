@@ -3,7 +3,6 @@ import BackArrowIcon from '@/assets/icon/ArrowLeft.svg'
 import CalendarIcon from '@/assets/icon/DateIcon.svg'
 import TransactionHistoryIcon from '@/assets/icon/TransactionHistoryIcon.svg'
 import CalendarPicker from '@/components/CalenderSheet'
-import { COLORS } from '@/constant/colors'
 import { getMyWalletTransactions, WalletTransaction } from '@/Services/wallet-service'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { DateTimePickerChangeEvent } from "@react-native-community/datetimepicker"
@@ -14,6 +13,7 @@ import { ScrollView, SectionList, StatusBar, Text, TouchableOpacity, View } from
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import { TransactionHistory, TransactionHistoryItem } from './Components/TransactionHistoryItem'
 
 const TRANSACTIONS_CATEGORIES = [
@@ -36,6 +36,7 @@ const TRANSACTIONS_CATEGORIES = [
 ]
 
 export default function TransactionHistoryScreen(){
+    const { COLORS } = useAppTheme()
     const { walletId } = useLocalSearchParams<{walletId?: string}>()
     const {showToast} = useToast()
 

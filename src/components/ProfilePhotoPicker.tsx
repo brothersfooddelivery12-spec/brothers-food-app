@@ -1,9 +1,9 @@
-import CameraIcon from '@/assets/icon/CameraIcon.svg';
-import { COLORS } from '@/constant/colors';
-import { hexToRgba } from '@/utils/hexToRgba';
-import { Image } from "expo-image";
-import { Pressable, Text, View } from "react-native";
-import { moderateScale } from "react-native-size-matters";
+import CameraIcon from '@/assets/icon/CameraIcon.svg'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
+import { hexToRgba } from '@/utils/hexToRgba'
+import { Image } from "expo-image"
+import { Pressable, Text, View } from "react-native"
+import { moderateScale } from "react-native-size-matters"
 
 interface ProfilePhotoPickerProps {
   imageUri?: string;
@@ -11,6 +11,8 @@ interface ProfilePhotoPickerProps {
 }
 
 export default function ProfilePhotoPicker({ imageUri, onPress }: ProfilePhotoPickerProps) {
+  const { COLORS } = useAppTheme()
+
   return (
     <View className="items-center">
       <View

@@ -1,4 +1,4 @@
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { Image } from "expo-image"
 import { Text, View } from "react-native"
@@ -21,6 +21,8 @@ export default function InvoiceItem({
     amount,
     showDivider = true,
 }: InvoiceItemProps) {
+    const { COLORS } = useAppTheme()
+
     return (
         <>
             <View className="flex-row items-center">

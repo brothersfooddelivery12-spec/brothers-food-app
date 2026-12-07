@@ -1,13 +1,13 @@
 import BackArrowIcon from '@/assets/icon/ArrowLeft.svg'
 import SearchBar from "@/components/SearchBar"
 import { cheesePizzaResults } from "@/constant/cheesePizzaResults"
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { router } from "expo-router"
 import { useCallback, useEffect, useState } from "react"
 import { FlatList, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
+import { useAppTheme } from '../hook/use-app-theme'
 import FoodSearchCard from "./Components/FoodSearchCard"
 
 const SEARCH_CATEGORIES = [
@@ -25,6 +25,8 @@ const SIMILAR_SEARCHES = [
 ]
 
 export default function FoodSearchScreen() {
+    const { COLORS } = useAppTheme()
+
     const [search, setSearch] = useState("")
     const [debouncedSearch, setDebouncedSearch] = useState("")
     const [selectedCategory, setSelectedCategory] = useState("All")

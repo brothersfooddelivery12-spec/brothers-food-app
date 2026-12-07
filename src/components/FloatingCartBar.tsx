@@ -1,8 +1,8 @@
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { usePreventDoublePress } from "@/Features/hook/usePreventDoublePress"
 import { useCartStore } from "@/Stores/useCartStore"
 import ArrowDownIcon from "@/assets/icon/ArrowDown.svg"
 import ArrowRightIcon from '@/assets/icon/ArrowRight.svg'
-import { COLORS } from "@/constant/colors"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { Image } from "expo-image"
 import { router } from "expo-router"
@@ -23,6 +23,7 @@ interface CartFoodImageProps {
 }
 
 const CartFoodImage = memo(({ imageUrl }: CartFoodImageProps) => {
+    const { COLORS } = useAppTheme()
     const [imageError, setImageError] = useState(false)
 
     useEffect(() => {
@@ -67,6 +68,7 @@ const CartFoodImage = memo(({ imageUrl }: CartFoodImageProps) => {
 CartFoodImage.displayName ="CartFoodImage"
 
 export default function FloatingCartBar({bottomOffset = 85}: FloatingCartBarProps) {
+    const { COLORS } = useAppTheme()
     const preventDoublePress = usePreventDoublePress()
     const insets = useSafeAreaInsets()
     const carts = useCartStore(state => state.carts)

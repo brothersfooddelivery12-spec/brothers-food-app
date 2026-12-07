@@ -1,6 +1,5 @@
 import BackArrowIcon from '@/assets/icon/ArrowLeft.svg'
 import GradientButton from '@/components/GradientButton'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router"
@@ -8,9 +7,11 @@ import { useCallback } from 'react'
 import { BackHandler, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
+import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from '../hook/usePreventDoublePress'
 
 export default function MobileNumberUpdatedScreen(){
+    const { COLORS } = useAppTheme()
     const preventDoublePress = usePreventDoublePress()
     const router = useRouter()
 

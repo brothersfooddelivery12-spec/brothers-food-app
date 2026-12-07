@@ -10,7 +10,6 @@ import PhonePeIcon from '@/assets/icon/PhonePe.svg'
 import SuperMoneyIcon from '@/assets/icon/SuperMoneyLogo.svg'
 import UpiIcon from '@/assets/icon/upi.svg'
 import GradientButton from '@/components/GradientButton'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { router } from "expo-router"
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -18,6 +17,7 @@ import { FlatList, Keyboard, Pressable, StatusBar, Text, TextInput, TouchableOpa
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import { CashfreePaymentError, useCashfreeUpi } from '../hook/useCashfreeUpi'
 
 const AMOUNTS = [
@@ -30,6 +30,7 @@ const AMOUNTS = [
 ]
 
 export default function AddMoneyScreen(){
+    const { COLORS } = useAppTheme()
     const { width } = useWindowDimensions()
     const {showToast} = useToast()
 

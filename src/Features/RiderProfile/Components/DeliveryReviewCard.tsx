@@ -1,5 +1,5 @@
 import RatingIcon from "@/assets/icon/RatingIcon.svg"
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { Text, View } from "react-native"
 import { moderateScale, verticalScale } from "react-native-size-matters"
@@ -16,6 +16,8 @@ type DeliveryReviewCardProps = {
 }
 
 export default function DeliveryReviewCard({ item }: DeliveryReviewCardProps) {
+    const { COLORS } = useAppTheme()
+
     return (
         <View
             className="p-4"

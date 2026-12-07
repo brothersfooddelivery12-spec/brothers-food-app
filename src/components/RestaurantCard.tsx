@@ -4,7 +4,7 @@ import FavouriteIconFilled from "@/assets/icon/FavouriteFilledIcon.svg"
 import FavouriteIcon from "@/assets/icon/FavouriteIconOutline.svg"
 import RatingIcon from "@/assets/icon/RatingIcon.svg"
 import TimerIcon from "@/assets/icon/TimerIcon.svg"
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { formatRestaurantTime } from "@/utils/time-utils"
 import { Image } from "expo-image"
@@ -47,6 +47,8 @@ const RestaurantCard = ({
     onFavouritePress,
     isFavourite = false
 }: RestaurantCardProps) => {
+    const { COLORS } = useAppTheme()
+
     const isInactive = !restaurant.isOpen
     
     const [imageError, setImageError] = useState(false)

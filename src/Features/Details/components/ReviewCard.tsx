@@ -1,11 +1,11 @@
-import QuoteIcon from '@/assets/icon/QuoteIcon.svg';
-import RatingStars from "@/components/RatingStars";
-import { COLORS } from "@/constant/colors";
-import { hexToRgba } from '@/utils/hexToRgba';
-import { Image } from "expo-image";
-import React from "react";
-import { Text, View } from "react-native";
-import { moderateScale, verticalScale } from "react-native-size-matters";
+import QuoteIcon from '@/assets/icon/QuoteIcon.svg'
+import RatingStars from "@/components/RatingStars"
+import { useAppTheme } from '@/Features/hook/use-app-theme'
+import { hexToRgba } from '@/utils/hexToRgba'
+import { Image } from "expo-image"
+import React from "react"
+import { Text, View } from "react-native"
+import { moderateScale, verticalScale } from "react-native-size-matters"
 
 export interface Review {
     id: string;
@@ -21,6 +21,8 @@ interface ReviewCardProps {
 }
 
 const ReviewCard = ({ review }: ReviewCardProps) => {
+    const { COLORS, isDark } = useAppTheme()
+
     return (
         <View
             className="p-4 mb-4"
@@ -81,7 +83,7 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
                             className="font-semibold uppercase"
                             style={{
                                 fontSize: moderateScale(8),
-                                color: COLORS.primaryColor
+                                color: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.65) : COLORS.primaryColor
                             }}
                         >
                             {review.badge}

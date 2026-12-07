@@ -1,6 +1,5 @@
 import DeliveryIcon from '@/assets/icon/DeliveryIcon.svg'
 import SearchBar from "@/components/SearchBar"
-import { COLORS } from '@/constant/colors'
 import { cancelOrder, getOrderById, getUserOrders, OrderListItem, OrderListStatus } from "@/Services/api-service"
 import { hideLoader, showLoader } from '@/Services/loader-service'
 import { formatOrderId } from '@/utils/formatOrderID'
@@ -15,6 +14,7 @@ import Animated, { Extrapolation, interpolate, scrollTo, useAnimatedRef, useAnim
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useToast } from "../hook/ToastContext"
+import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from "../hook/usePreventDoublePress"
 import AccountActionDialog from '../Profile/Components/AccountActionDialog'
 import ActiveOrdersCard from "./Components/ActiveOrdersCard"
@@ -27,6 +27,7 @@ const SEARCH_BAR_HEIGHT = verticalScale(46)
 const PAGE_SIZE = 10
 
 export default function OrdersScreen() {
+    const { COLORS } = useAppTheme()
     const insets = useSafeAreaInsets()
     const {showToast} = useToast()
     const preventDoublePress = usePreventDoublePress()

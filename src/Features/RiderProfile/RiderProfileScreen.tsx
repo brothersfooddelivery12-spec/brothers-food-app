@@ -15,7 +15,6 @@ import CheckCircleIcon from '@/assets/icon/SuccessIcon2.svg'
 import ThunderIcon from '@/assets/icon/ThunderIconFilled.svg'
 import VerifiedIcon from '@/assets/icon/VerifiedIcon.svg'
 import WarningFilledIcon from '@/assets/icon/WarningFilledIcon.svg'
-import { COLORS } from '@/constant/colors'
 import { deliveryReviews } from '@/constant/DeliveryReviewData'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
@@ -24,11 +23,13 @@ import { useCallback, useState } from 'react'
 import { FlatList, ScrollView, StatusBar, Text, TouchableOpacity, useWindowDimensions, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
+import { useAppTheme } from '../hook/use-app-theme'
 import DeliveryReviewCard from './Components/DeliveryReviewCard'
 
 const languages = ["Hindi", "English", "Gujarati"]
 
 export default function RiderProfileScreen() {
+    const { COLORS } = useAppTheme()
     const { width: SCREEN_WIDTH } = useWindowDimensions()
     const horizontalPadding = scale(42)
     const gap = scale(12)

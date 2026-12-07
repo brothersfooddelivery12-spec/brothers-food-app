@@ -11,7 +11,6 @@ import UsersIcon from '@/assets/icon/UsersIcon.svg'
 import UtensilIcon from '@/assets/icon/UtensilIcon.svg'
 import VegIcon from "@/assets/icon/VeganIcon.svg"
 import { addons } from "@/constant/addons"
-import { COLORS } from '@/constant/colors'
 import { getMenuById, MenuDetails } from '@/Services/api-service'
 import { addMenuItemToFavorites, removeMenuItemFromFavorites } from '@/Services/favorite-service'
 import { useFavouriteStore } from '@/Stores/favourite-store'
@@ -26,6 +25,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 
 const DONENENSSOPTIONS = [
     "Medium Rare",
@@ -34,6 +34,7 @@ const DONENENSSOPTIONS = [
 ]
 
 export default function FoodDetailsScreen() {
+    const { COLORS, isDark } = useAppTheme()
     const { menuId } = useLocalSearchParams<{ menuId?: string }>()
     const insets = useSafeAreaInsets()
     const {showToast} = useToast()
@@ -392,7 +393,7 @@ export default function FoodDetailsScreen() {
                                             className="font-semibold uppercase"
                                             style={{
                                                 fontSize: moderateScale(10),
-                                                color: COLORS.primaryColor
+                                                color: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.65) : COLORS.primaryColor
                                             }}
                                         >
                                             BestSeller
@@ -951,7 +952,7 @@ export default function FoodDetailsScreen() {
                             <Text
                                 className="font-semibold"
                                 style={{
-                                    fontSize: moderateScale(14),
+                                    fontSize: moderateScale(12),
                                     color: isAvailable ? COLORS.primaryColor : COLORS.inactiveContentColor
                                 }}
                             >
@@ -972,7 +973,7 @@ export default function FoodDetailsScreen() {
                             <Text
                                 className="font-semibold tracking-wide"
                                 style={{
-                                    fontSize: moderateScale(15),
+                                    fontSize: moderateScale(12.5),
                                     color: isAvailable 
                                         ? hexToRgba(COLORS.primaryColor, 0.85)
                                         : hexToRgba(COLORS.primaryTextColor, 0.15),

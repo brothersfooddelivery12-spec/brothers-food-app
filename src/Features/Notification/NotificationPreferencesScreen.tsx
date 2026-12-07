@@ -1,19 +1,20 @@
 import BackArrowIcon from '@/assets/icon/ArrowLeft.svg'
 import HistoryIcon from '@/assets/icon/ClockIcon2.svg'
 import DeleteIcon from '@/assets/icon/DeleteIcon.svg'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/datetimepicker"
 import { router } from "expo-router"
 import { useState } from 'react'
 import { ScrollView, StatusBar, Text, TouchableOpacity, View } from 'react-native'
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
+import { useAppTheme } from '../hook/use-app-theme'
 import NotificationPreferenceCard, { NotificationPreference } from './Components/NotificationPreferenceCard'
 import NotificationScheduleCard from './Components/NotificationScheduleCard'
 
 export default function NotificationPreferencesScreen(){
-    const insets = useSafeAreaInsets()
+    const { COLORS } = useAppTheme()
+
     const [doNotDisturb, setDoNotDisturb] = useState(false)
     const [startTime, setStartTime] = useState(new Date(2026, 0, 1, 22, 0))
     const [endTime, setEndTime] = useState(new Date(2026, 0, 1, 8, 0))

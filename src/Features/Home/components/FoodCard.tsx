@@ -2,7 +2,7 @@ import FavouriteIconFilled from "@/assets/icon/FavouriteFilledIcon.svg"
 import FavouriteIcon from "@/assets/icon/FavouriteIconOutline.svg"
 import PlusIcon from "@/assets/icon/PlusIcon.svg"
 import TradeUpIcon from "@/assets/icon/TradeUpIcon.svg"
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { Image } from "expo-image"
 import React, { useEffect, useState } from "react"
@@ -43,6 +43,8 @@ export const FoodTypeIndicator = ({ isVeg, isInactive }: {
     isVeg: boolean
     isInactive: boolean
 }) => {
+    const { COLORS } = useAppTheme()
+
     const color = isVeg ? "#20bb59" : "#DC2626"
 
     return (
@@ -94,6 +96,7 @@ const FoodCard = ({
     onFavouritePress,
     isFavourite = false
 }: FoodCardProps) => {
+    const { COLORS } = useAppTheme()
     const isInactive = !item.isAvailable
     
     const [imageError, setImageError] = useState(false)

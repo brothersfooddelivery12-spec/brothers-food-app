@@ -1,6 +1,18 @@
 import type { NotificationDevicePayload, NotificationPreferences } from "@/types/notification.types"
 import api from "./api-client"
 
+export interface Notification {
+    id: string
+    user_id: string
+    title: string
+    body: string
+    notification_type: string
+    entity_type: string | null
+    entity_id: string | null
+    is_read: boolean
+    created_at: string
+}
+
 export const notificationAPI = {
     registerDevice: async (payload: NotificationDevicePayload) => {
         const response = await api.post("/notifications/devices", payload)

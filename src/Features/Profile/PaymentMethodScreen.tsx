@@ -8,7 +8,6 @@ import PaytmIcon from '@/assets/icon/PaytmLogo.svg'
 import PhonePeIcon from '@/assets/icon/PhonePe.svg'
 import SuperMoneyIcon from '@/assets/icon/SuperMoneyLogo.svg'
 import UpiIcon from '@/assets/icon/upi.svg'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
 import { router } from "expo-router"
@@ -17,9 +16,12 @@ import { Dimensions, Modal, Pressable, ScrollView, StatusBar, Text, TouchableOpa
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 
 export default function PaymentMethodScreen(){
+    const { COLORS } = useAppTheme()
     const { showToast } = useToast()
+
     const [openMenu, setOpenMenu] = useState<string | null>(null)
     const menuRefs = useRef<Record<string, View | null>>({})
     const { savedPaymentMethods, removePaymentMethod, setDefaultPaymentMethod } = usePaymentMethodStore()

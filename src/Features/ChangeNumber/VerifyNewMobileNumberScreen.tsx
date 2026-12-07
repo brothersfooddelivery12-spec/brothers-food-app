@@ -1,7 +1,6 @@
 import BackArrowIcon from '@/assets/icon/ArrowLeft.svg'
 import RefreshIcon from '@/assets/icon/RefreshIcon.svg'
 import GradientButton from '@/components/GradientButton'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { router, useLocalSearchParams } from "expo-router"
 import { useEffect, useRef, useState } from 'react'
@@ -11,8 +10,10 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { sendOtp, verifyOtp } from '../../Services/api-service'
 import { hideLoader, showLoader } from '../../Services/loader-service'
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 
 export default function VerifyNewMobileNumberScreen(){
+    const { COLORS } = useAppTheme()
     const {showToast} = useToast()
     const { mobileNumber, purpose, mode } = useLocalSearchParams<{mobileNumber: string, purpose: "LOGIN" | "VERIFY", mode?: "add" | "change"}>()
     const otpInputRef = useRef<TextInput>(null)

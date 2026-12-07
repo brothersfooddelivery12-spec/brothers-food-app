@@ -1,8 +1,8 @@
 import FavouriteIconFilled from "@/assets/icon/FavouriteFilledIcon.svg"
 import FavouriteIcon from "@/assets/icon/FavouriteIconOutline.svg"
 import PlusIcon from "@/assets/icon/PlusIcon.svg"
-import { COLORS } from "@/constant/colors"
 import { FoodTypeIndicator, MenuItem } from "@/Features/Home/components/FoodCard"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { Image } from "expo-image"
 import React, { useEffect, useState } from "react"
@@ -23,6 +23,7 @@ interface FavFoodCardProps {
 }
 
 const FavFoodCard = ({ item, isFavourite, onPress, onAddPress, onFavouritePress }: FavFoodCardProps) => {
+    const { COLORS } = useAppTheme()
     const isInactive = !item.isAvailable
         
     const [imageError, setImageError] = useState(false)

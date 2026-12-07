@@ -1,6 +1,6 @@
 import MinusCircleIcon from "@/assets/icon/ClockIcon3.svg"
 import ToggleSwitch from "@/components/ToggleSwitch"
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { memo } from "react"
 import { Text, TouchableOpacity, View } from "react-native"
@@ -22,6 +22,8 @@ const NotificationScheduleCard = ({
     onToggle,
     onEditStartTime, onEditEndTime
 }: NotificationScheduleCardProps) => {
+    const { COLORS } = useAppTheme()
+
     return (
         <View
             className="mt-6"

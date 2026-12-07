@@ -4,7 +4,7 @@ import HomeIcon from '@/assets/icon/HomeIcon.svg'
 import LocationIcon from '@/assets/icon/LocationIcon3.svg'
 import MortarboardIcon from '@/assets/icon/MortarboardIcon.svg'
 import OfficeIcon from '@/assets/icon/OfficeIcon.svg'
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { Address } from '@/Services/address-service'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Text, TouchableOpacity, View } from "react-native"
@@ -26,6 +26,8 @@ const AddressCard = ({
     onPress,
     onEdit
 }: AddressCardProps) => {
+    const { COLORS } = useAppTheme()
+
     const getAddressIcon = (label: string) => {
         switch (label.toLowerCase()) {
             case "home":

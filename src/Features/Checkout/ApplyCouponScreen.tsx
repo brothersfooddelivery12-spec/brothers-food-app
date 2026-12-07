@@ -3,7 +3,6 @@ import CouponIcon from '@/assets/icon/CouponFilledIcon.svg'
 import DeliveryIcon from '@/assets/icon/DeliveryIcon.svg'
 import MoneyFilledIcon from '@/assets/icon/MoneyFilledIcon.svg'
 import FoodIcon from '@/assets/icon/UtensilIcon2.svg'
-import { COLORS } from '@/constant/colors'
 import { Coupon, getAvailableCoupons } from '@/Services/api-service'
 import { useCouponStore } from '@/Stores/useCouponStore'
 import { hexToRgba } from '@/utils/hexToRgba'
@@ -16,6 +15,7 @@ import { RefreshControl } from 'react-native-gesture-handler'
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import CouponCard, { CouponItem } from '../RewardsAndCoupons/Components/CouponCard'
 
 const COUPONS_CATEGORIES = [
@@ -42,6 +42,7 @@ const COUPONS_CATEGORIES = [
 ]
 
 export default function ApplyCouponScreen(){
+    const { COLORS } = useAppTheme()
     const {showToast} = useToast()
     const [couponCode, setCouponCode] = useState("")
     const [couponError, setCouponError] = useState("")

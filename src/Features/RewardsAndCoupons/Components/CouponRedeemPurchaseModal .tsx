@@ -1,8 +1,8 @@
 import CouponIcon from '@/assets/icon/CouponFilledIcon.svg'
 import WalletIcon from '@/assets/icon/WalletFilledIcon.svg'
-import { COLORS } from "@/constant/colors"
 import { getUpiAppIcon, getUpiAppName } from "@/Features/Checkout/CheckoutScreen"
 import { useToast } from "@/Features/hook/ToastContext"
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { CashfreePaymentError, useCashfreeUpi } from "@/Features/hook/useCashfreeUpi"
 import { Coupon, redeemCoupon, verifyCashfreePayment } from "@/Services/api-service"
 import { getMyWallet, Wallet } from '@/Services/wallet-service'
@@ -32,6 +32,8 @@ const CouponRedeemPurchaseModal = memo(({
     onCancel,
     onSuccess
 }: CouponRedeemPurchaseModalProps) => {
+    const { COLORS } = useAppTheme()
+
     const { showToast } = useToast()
     const insets = useSafeAreaInsets()
 

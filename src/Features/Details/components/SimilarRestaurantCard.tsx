@@ -1,6 +1,6 @@
 import RatingIcon from '@/assets/icon/RatingIcon.svg'
 import ClockIcon from '@/assets/icon/TimerIcon.svg'
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from "expo-image"
 import React, { useEffect, useState } from "react"
@@ -26,6 +26,7 @@ const SimilarRestaurantCard = ({
     isActive = true,
     onPress
 }: SimilarRestaurantCardProps) => {
+    const { COLORS } = useAppTheme()
     const isInactive = !isActive
 
     const [imageError, setImageError] = useState(false)

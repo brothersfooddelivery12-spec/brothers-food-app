@@ -1,5 +1,5 @@
 import ArrowRightIcon from "@/assets/icon/ArrowRight.svg"
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import React, { memo } from "react"
 import { Text, TouchableOpacity, View } from "react-native"
@@ -19,6 +19,8 @@ function ProfileMenuItem({
     onPress,
     showDivider = true,
 }: ProfileMenuItemProps) {
+    const { COLORS } = useAppTheme()
+
     return (
         <>
             <TouchableOpacity
@@ -34,7 +36,7 @@ function ProfileMenuItem({
                 </View>
 
                 <Text
-                    className="font-medium flex-1"
+                    className="flex-1"
                     style={{
                         fontSize: moderateScale(14),
                         color: COLORS.primaryTextColor

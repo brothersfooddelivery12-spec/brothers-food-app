@@ -1,4 +1,4 @@
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import React from "react"
 import { Text, TouchableOpacity, View } from "react-native"
@@ -24,6 +24,8 @@ const RewardActionCard = ({
     isBrothersPlus = false,
     onPress,
 }: RewardActionCardProps) => {
+    const { COLORS } = useAppTheme()
+
     const Icon = item.icon
 
     return (

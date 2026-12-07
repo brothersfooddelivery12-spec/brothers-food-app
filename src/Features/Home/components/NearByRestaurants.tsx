@@ -1,6 +1,6 @@
 import LocationIcon from "@/assets/icon/LocationIcon3.svg"
 import RatingIcon from "@/assets/icon/RatingIcon.svg"
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { Image } from "expo-image"
 import React, { useEffect, useState } from "react"
@@ -29,6 +29,7 @@ interface RestaurantListCardProps {
 }
 
 const NearByRestaurantsList = ({ restaurant, onPress}: RestaurantListCardProps) => {
+    const { COLORS } = useAppTheme()
     const isInactive = !restaurant.isOpen
 
     const [imageError, setImageError] = useState(false)

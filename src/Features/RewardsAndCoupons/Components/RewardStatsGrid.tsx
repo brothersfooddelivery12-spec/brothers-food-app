@@ -1,4 +1,4 @@
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import LottieView from "lottie-react-native"
 import React from "react"
@@ -20,6 +20,8 @@ type RewardStatsGridProps = {
 }
 
 const RewardStatsGrid = ({ data, loading=false }: RewardStatsGridProps) => {
+    const { COLORS } = useAppTheme()
+
     const renderItem = ({
         item,
         index,

@@ -1,4 +1,4 @@
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { memo } from "react"
 import { Pressable, Text, View } from "react-native"
@@ -13,6 +13,8 @@ interface OrdersTabsProps {
 
 const OrdersTabs = memo(
     ({ activeTab, onChange }: OrdersTabsProps) => {
+        const { COLORS } = useAppTheme()
+
         return (
             <View
                 className="flex-row mx-2"

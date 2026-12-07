@@ -3,7 +3,7 @@ import FavouriteIcon from "@/assets/icon/FavouriteIconOutline.svg"
 import PlusIcon from '@/assets/icon/PlusIcon.svg'
 import RatingIcon from '@/assets/icon/RatingIcon.svg'
 import TimerIcon from '@/assets/icon/TimerIcon.svg'
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from "expo-image"
 import React, { useEffect, useState } from "react"
@@ -41,6 +41,7 @@ const FoodSearchCard = ({
     onFavouritePress,
     onAddPress
 }: FoodSearchCardProps) => {
+    const { COLORS } = useAppTheme()
     const isInactive = !isActive
 
     const [imageError, setImageError] = useState(false)

@@ -3,7 +3,7 @@ import ArrowRightIcon from '@/assets/icon/ArrowRight.svg'
 import DeliveryIcon from "@/assets/icon/DeliveryIcon.svg"
 import PlusSignCircleIcon from '@/assets/icon/PlusSignCircleIcon.svg'
 import ClockIcon from "@/assets/icon/TimerIcon.svg"
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { CartItem } from '@/Stores/useCartStore'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from "expo-image"
@@ -34,6 +34,8 @@ const RestaurantCartContent = memo(
         onDecrease,
         onRemove
     }: RestaurantCartContentProps) => {
+        const { COLORS } = useAppTheme()
+
         return (
             <View
                 className="p-3"
@@ -165,6 +167,8 @@ const RestaurantCartCard = memo(
         onDecrease,
         onRemove
     }: RestaurantCartCardProps) => {
+        const { COLORS } = useAppTheme()
+        
         const progress = useSharedValue(isActiveCart ? 1 : 0)
         const contentHeight = useSharedValue(0)
         const expandedMargin = verticalScale(12)

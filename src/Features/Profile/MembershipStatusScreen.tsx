@@ -1,7 +1,6 @@
 import BackArrowIcon from '@/assets/icon/ArrowLeft.svg'
 import CrownIcon from '@/assets/icon/CrownIcon.svg'
 import CheckCircleIcon from '@/assets/icon/SuccessIcon2.svg'
-import { COLORS } from "@/constant/colors"
 import { getMyMemberships, MembershipBenefit, MembershipStatus, MyMembershipResponse } from '@/Services/api-service'
 import { hexToRgba } from "@/utils/hexToRgba"
 import { router } from "expo-router"
@@ -12,19 +11,22 @@ import { FlatList } from "react-native-gesture-handler"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 
 const getMembershipStatusColors = (status?: MembershipStatus) => {
+    const { COLORS, isDark } = useAppTheme()
+
     switch (status) {
         case "ACTIVE":
             return {
-                background: hexToRgba(COLORS.activeStatusTextColor, 0.12),
+                background: isDark ? COLORS.activeStatusBackgroundColor : hexToRgba(COLORS.activeStatusTextColor, 0.12),
                 text: COLORS.activeStatusTextColor
             }
 
         case "EXPIRED":
             return {
-                background: hexToRgba(COLORS.errorTextColor, 0.12),
-                text: COLORS.errorTextColor
+                background: isDark ? hexToRgba(COLORS.errorTextColor, 0.38) : hexToRgba(COLORS.errorTextColor, 0.12),
+                text: isDark ? COLORS.dangerTextColor : COLORS.errorTextColor
             }
 
         case "PENDING":
@@ -52,6 +54,8 @@ function MembershipDetailRow({
     value,
     last = false
 }: MembershipDetailRowProps) {
+    const { COLORS } = useAppTheme()
+    
     return (
         <View
             className="flex-row items-center justify-between"
@@ -86,6 +90,7 @@ function MembershipDetailRow({
 
 export default function MemberShipStatusScreen(){
     const {showToast} = useToast()
+    const { COLORS, isDark } = useAppTheme()
 
     const [myMembership, setMyMembership] = useState<MyMembershipResponse | null>(null)
     const [loadingMembership, setLoadingMembership] = useState(false)
@@ -295,7 +300,6 @@ export default function MemberShipStatusScreen(){
                         <>
                             {!plan || !membership ? (
                                 <View className="flex-1 items-center justify-center">
-
                                     <View
                                         className="w-full items-center justify-center"
                                         style={{
@@ -351,17 +355,21 @@ export default function MemberShipStatusScreen(){
                                                     width: moderateScale(46),
                                                     height: moderateScale(46),
                                                     borderRadius:moderateScale(24),
-                                                    backgroundColor: hexToRgba(COLORS.accentColor, 0.18)
+                                                    backgroundColor: COLORS.accentLightColor
                                                 }}
                                             >
-                                                <CrownIcon width={moderateScale(27)} height={moderateScale(27)} color={COLORS.accentLightColor} />
+                                                <CrownIcon
+                                                    width={moderateScale(27)}
+                                                    height={moderateScale(27)}
+                                                    color={isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor}
+                                                />
                                             </View>
     
                                             <View className="flex-1 ml-3 mt-1">
                                                 <Text
                                                     className="font-medium uppercase"
                                                     style={{
-                                                        color: COLORS.accentColor,
+                                                        color: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.75) : COLORS.accentColor,
                                                         fontSize: moderateScale(9),
                                                         letterSpacing: 0.5
                                                     }}

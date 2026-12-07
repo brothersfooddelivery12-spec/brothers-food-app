@@ -6,7 +6,6 @@ import RatingIcon from '@/assets/icon/RatingIcon.svg'
 import RatingIcon2 from '@/assets/icon/RatingIcon2.svg'
 import RatingIcon3 from '@/assets/icon/RatingIcon3.svg'
 import UtenisilIcon from '@/assets/icon/UtensilIcon2.svg'
-import { COLORS } from '@/constant/colors'
 import { customerReviews } from "@/constant/CustomerReviewData"
 import { hexToRgba } from '@/utils/hexToRgba'
 import { getRatingStars } from "@/utils/rating"
@@ -18,6 +17,7 @@ import { FlatList } from "react-native-gesture-handler"
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import RatingDistribution from "../Details/components/RatingDistribution"
+import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from "../hook/usePreventDoublePress"
 import RestaurantReviewCard from "./components/RestaurantReviewCard"
 
@@ -36,6 +36,7 @@ const REVIEWS_CATEGORIES = [
 ]
 
 export default function RestaurantReviewScreen() {
+    const { COLORS, isDark } = useAppTheme()
     const insets = useSafeAreaInsets()
     const preventDoublePress = usePreventDoublePress()
     const [selectedReview, setSelectedReview] = useState("All Reviews")
@@ -253,12 +254,12 @@ export default function RestaurantReviewScreen() {
                                     borderRadius: moderateScale(12)
                                 }}
                             >
-                                <RatingIcon width={moderateScale(14)} height={moderateScale(14)} color={COLORS.primaryColor} />
+                                <RatingIcon width={moderateScale(14)} height={moderateScale(14)} color={isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.65) : COLORS.primaryColor} />
 
                                 <Text
                                     className="font-bold"
                                     style={{
-                                        color: COLORS.primaryColor,
+                                        color: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.65) : COLORS.primaryColor,
                                         fontSize: moderateScale(11),
                                         marginRight: moderateScale(2)
                                     }}
@@ -321,12 +322,12 @@ export default function RestaurantReviewScreen() {
                                     borderRadius: moderateScale(12)
                                 }}
                             >
-                                <RatingIcon width={moderateScale(14)} height={moderateScale(14)} color={COLORS.primaryColor} />
+                                <RatingIcon width={moderateScale(14)} height={moderateScale(14)} color={isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.65) : COLORS.primaryColor} />
 
                                 <Text
                                     className="font-bold"
                                     style={{
-                                        color: COLORS.primaryColor,
+                                        color: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.65) : COLORS.primaryColor,
                                         fontSize: moderateScale(11),
                                         marginRight: moderateScale(2)
                                     }}
@@ -355,7 +356,7 @@ export default function RestaurantReviewScreen() {
                                     borderRadius: moderateScale(16)
                                 }}
                             >
-                                <BoxIcon width={moderateScale(24)} height={moderateScale(24)} color={COLORS.primaryBackgroundColor} />
+                                <BoxIcon width={moderateScale(24)} height={moderateScale(24)} color={isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.65) : COLORS.primaryColor} />
                             </View>
 
                             <View className="items-start gap-1 justify-center flex-1">
@@ -389,12 +390,12 @@ export default function RestaurantReviewScreen() {
                                     borderRadius: moderateScale(12)
                                 }}
                             >
-                                <RatingIcon width={moderateScale(14)} height={moderateScale(14)} color={COLORS.primaryColor} />
+                                <RatingIcon width={moderateScale(14)} height={moderateScale(14)} color={isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.65) : COLORS.primaryColor} />
 
                                 <Text
                                     className="font-bold"
                                     style={{
-                                        color: COLORS.primaryColor,
+                                        color: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.65) : COLORS.primaryColor,
                                         fontSize: moderateScale(11),
                                         marginRight: moderateScale(2)
                                     }}

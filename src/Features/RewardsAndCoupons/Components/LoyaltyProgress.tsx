@@ -1,5 +1,5 @@
 import CircleStarIcon from "@/assets/icon/CircleStarIcon.svg"
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { useEffect, useState } from "react"
 import { Text, View } from "react-native"
@@ -56,50 +56,30 @@ const getLoyaltyProgress = (
         }
     }
 
-    const currentTierPoints =
-        currentTier?.points ?? 0
+    const currentTierPoints = currentTier?.points ?? 0
 
-    const nextTierPoints =
-        nextTier?.points ?? currentTierPoints
+    const nextTierPoints = nextTier?.points ?? currentTierPoints
 
-    const remainingPoints = nextTier
-        ? Math.max(
-            nextTier.points - safeHighestPoints,
-            0
-        )
-        : 0
+    const remainingPoints = nextTier ? Math.max(nextTier.points - safeHighestPoints, 0) : 0
 
-    const range =
-        nextTierPoints - currentTierPoints
+    const range = nextTierPoints - currentTierPoints
 
     const progress = nextTier
         ? range > 0
-            ? (
-                (safeHighestPoints - currentTierPoints) /
-                range
-            ) * 100
+            ? ((safeHighestPoints - currentTierPoints) / range) * 100
             : 0
         : 100
 
     return {
         currentPoints,
         highestPoints: safeHighestPoints,
-
         currentTier,
         nextTier,
-
         currentTierPoints,
         nextTierPoints,
-
         remainingPoints,
-
-        progress: Math.min(
-            Math.max(progress, 0),
-            100
-        ),
-
-        isHighestTier:
-            currentTier?.name === "Platinum"
+        progress: Math.min(Math.max(progress, 0), 100),
+        isHighestTier: currentTier?.name === "Platinum"
     }
 }
 
@@ -107,6 +87,8 @@ export default function LoyaltyProgress({
     currentPoints,
     highestPoints
 }: LoyaltyProgressProps) {
+    const { COLORS } = useAppTheme()
+
     const {
         currentTier,
         nextTier,

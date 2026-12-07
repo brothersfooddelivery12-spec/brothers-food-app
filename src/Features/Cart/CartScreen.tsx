@@ -3,7 +3,6 @@ import BackArrowIcon from '@/assets/icon/ArrowLeft.svg'
 import ArrowRight from '@/assets/icon/ArrowRight.svg'
 import InfoIcon from '@/assets/icon/InfoIcon.svg'
 import LocationIcon from '@/assets/icon/LocationIcon3.svg'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
 import { router, useFocusEffect } from "expo-router"
@@ -17,6 +16,7 @@ import { useAddressRefreshStore } from '../../Stores/address-refresh-store'
 import { CartItem, RestaurantCart, useCartStore } from '../../Stores/useCartStore'
 import FoodCard, { MenuItem } from "../Home/components/FoodCard"
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from "../hook/usePreventDoublePress"
 import RestaurantCartCard from "./Components/RestaurantCartCard"
 
@@ -119,6 +119,7 @@ export const FREQUENTLY_ADDED_TOGETHER: MenuItem[] = [
 ]
 
 export default function CartScreen() {
+    const { COLORS } = useAppTheme()
     const insets = useSafeAreaInsets()
     const preventDoublePress = usePreventDoublePress()
     const {showToast} = useToast()
@@ -791,9 +792,8 @@ export default function CartScreen() {
                                 style={{
                                     gap: moderateScale(5),
                                     borderRadius: moderateScale(24),
-                                    paddingLeft: scale(12),
-                                    paddingRight: scale(8),
-                                    paddingVertical: verticalScale(8),
+                                    paddingHorizontal: scale(14),
+                                    paddingVertical: verticalScale(9),
                                     backgroundColor: COLORS.primaryBackgroundColor,
                                     borderColor: hexToRgba(COLORS.primaryTextColor, 0.15)
                                 }}
@@ -813,7 +813,16 @@ export default function CartScreen() {
                                     }
                                 </Text>
 
-                                <ArrowRight width={moderateScale(18)} height={moderateScale(18)} color={COLORS.primaryColor} strokeWidth={1.8} />
+                                <ArrowRight
+                                    width={moderateScale(18)}
+                                    height={moderateScale(18)}
+                                    color={COLORS.primaryColor}
+                                    strokeWidth={1.8}
+                                    style={{
+                                        marginRight: -moderateScale(8),
+                                        marginLeft: -moderateScale(4)
+                                    }}
+                                />
                             </TouchableOpacity>
                         </View>
                     )}

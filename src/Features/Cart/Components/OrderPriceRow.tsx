@@ -1,4 +1,4 @@
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { memo } from "react"
 import { Text, View } from "react-native"
@@ -11,6 +11,8 @@ interface OrderPriceRowProps {
 
 const OrderPriceRow = memo(
     ({ label, value }: OrderPriceRowProps) => {
+        const { COLORS } = useAppTheme()
+
         return (
             <View className="flex-row items-center justify-between my-2">
                 <Text

@@ -1,4 +1,4 @@
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { Advertisement } from "@/Services/api-service"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { Image } from "expo-image"
@@ -66,6 +66,8 @@ const BannerItem = memo(
 BannerItem.displayName = "BannerItem"
 
 export default function BannerCarousel({advertisements, loading = false }: BannerCarouselProps) {
+    const { COLORS } = useAppTheme()
+
     const { width } = useWindowDimensions()
 
     const HORIZONTAL_PADDING = scale(14)

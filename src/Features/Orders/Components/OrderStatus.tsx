@@ -1,5 +1,5 @@
 import DeliveryIcon from '@/assets/icon/DeliveryIcon.svg'
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { OrderStatusType } from "@/Services/api-service"
 import { useFocusEffect } from "expo-router"
 import { useCallback } from "react"
@@ -44,14 +44,15 @@ const getActiveStep = (status: OrderStatusType) => {
 const INDICATOR_SIZE = moderateScale(30)
 const INDICATOR_HALF = INDICATOR_SIZE / 2
 
-const TRACK_WIDTH_PERCENT =
-    100 - 100 / STEPS.length
+const TRACK_WIDTH_PERCENT = 100 - 100 / STEPS.length
 
 type OrderStatusProps = {
     status: OrderStatusType
 }
 
 export default function OrderStatus({ status }: OrderStatusProps) {
+    const { COLORS } = useAppTheme()
+
     const activeStep = Math.min(Math.max(getActiveStep(status), 0), STEPS.length - 1)
 
     const progress = activeStep / (STEPS.length - 1)

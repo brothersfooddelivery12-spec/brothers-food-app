@@ -6,7 +6,6 @@ import DeliveryIcon from '@/assets/icon/DeliveryIcon.svg'
 import CardIcon from '@/assets/icon/MoneyIcon.svg'
 import UserIcon from '@/assets/icon/UserIcon.svg'
 import SearchBar from '@/components/SearchBar'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
 import { router } from "expo-router"
@@ -14,6 +13,7 @@ import { useEffect, useState } from 'react'
 import { FlatList, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
+import { useAppTheme } from '../hook/use-app-theme'
 import FAQCard, { FAQItem } from './Components/FAQCard'
 
 const FAQ_CATEGORIES = [
@@ -66,6 +66,7 @@ const FAQS: FAQItem[] = [
 ]
 
 export default function FAQsScreen(){
+    const { COLORS } = useAppTheme()
     const [search, setsearch] = useState("")
     const [debouncedSearch, setDebouncedSearch] = useState("")
     const [selectedCategory, setSelectedCategory] = useState("1")
@@ -169,8 +170,9 @@ export default function FAQsScreen(){
                                 </Text>
 
                                 <Text
-                                    className='font-normal leading-5 ml-2'
+                                    className='font-medium ml-2'
                                     style={{
+                                        lineHeight: moderateScale(16),
                                         color: hexToRgba(COLORS.primaryBackgroundColor, 0.75),
                                         fontSize: moderateScale(12),
                                         marginTop: verticalScale(8)

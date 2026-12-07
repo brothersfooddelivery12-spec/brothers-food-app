@@ -3,26 +3,25 @@ import DeliveryIcon from '@/assets/icon/DeliveryIcon.svg'
 import SecurityIcon from '@/assets/icon/SecurityIcon.svg'
 import UserIcon from '@/assets/icon/UserIcon.svg'
 import UtenisilIcon from '@/assets/icon/UtensilIcon2.svg'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { useLocalSearchParams, useRouter } from "expo-router"
 import LottieView from "lottie-react-native"
 import { useCallback, useState } from "react"
-import { StatusBar, Text, TextInput, useWindowDimensions, View } from "react-native"
+import { StatusBar, Text, TextInput, View } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated"
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { scheduleOnRN } from "react-native-worklets"
 import { editUserProfile } from '../../Services/api-service'
 import { hideLoader, showLoader } from '../../Services/loader-service'
 import { useAuthStore } from '../../Stores/auth-store'
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 
 export default function VerificationSuccessScreen() {
-    const insets = useSafeAreaInsets()
-    const { width: SCREEN_WIDTH } = useWindowDimensions()
+    const { COLORS } = useAppTheme()
     const {showToast} = useToast()
     const [fullName, setFullName] = useState("")
     const [nameError, setNameError] = useState(false)

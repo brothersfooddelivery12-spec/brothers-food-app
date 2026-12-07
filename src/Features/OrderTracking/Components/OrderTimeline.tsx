@@ -1,6 +1,6 @@
 import LocationIcon from '@/assets/icon/LocationIcon2.svg'
 import CheckCircleIcon from '@/assets/icon/SuccessIcon2.svg'
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Text, View } from "react-native"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
@@ -18,6 +18,8 @@ type OrderTimelineProps = {
 }
 
 export default function OrderTimeline({ steps }: OrderTimelineProps) {
+    const { COLORS } = useAppTheme()
+
     return (
         <View className="mt-6">
             {steps.map((step, index) => {

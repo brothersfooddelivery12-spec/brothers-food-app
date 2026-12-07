@@ -10,7 +10,6 @@ import SendIcon from '@/assets/icon/SendIcon.svg'
 import ShareIcon from '@/assets/icon/ShareIcon.svg'
 import UserIcon from '@/assets/icon/UserFilledIcon.svg'
 import WalletIcon from '@/assets/icon/WalletFilledIcon.svg'
-import { COLORS } from '@/constant/colors'
 import { referralFriends } from '@/constant/referralFriends'
 import { hexToRgba } from '@/utils/hexToRgba'
 import * as Clipboard from "expo-clipboard"
@@ -18,9 +17,10 @@ import { Image } from 'expo-image'
 import { router } from "expo-router"
 import React, { useCallback } from 'react'
 import { FlatList, StatusBar, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native'
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import ReferralFriendCard from './Components/ReferralFriendCard'
 
 const HOW_IT_WORKS = [
@@ -45,7 +45,7 @@ const HOW_IT_WORKS = [
 ]
 
 export default function ReferralScreen(){
-    const insets = useSafeAreaInsets()
+    const { COLORS, isDark } = useAppTheme()
     const { width: SCREEN_WIDTH } = useWindowDimensions()
     const {showToast} = useToast()
 
@@ -149,7 +149,7 @@ export default function ReferralScreen(){
                         >
                             <View className='justify-center flex-1 items-start'>
                                 <View
-                                    className='flex-row items-center justify-center gap-2'
+                                    className='flex-row items-center justify-center gap-1'
                                     style={{
                                         backgroundColor: COLORS.accentLightColor,
                                         borderRadius: moderateScale(18),
@@ -158,13 +158,17 @@ export default function ReferralScreen(){
                                         paddingVertical: verticalScale(3)
                                     }}
                                 >
-                                    <CrownIcon width={moderateScale(16)} height={moderateScale(16)} color={COLORS.primaryColor} />
+                                    <CrownIcon
+                                        width={moderateScale(16)}
+                                        height={moderateScale(16)}
+                                        color={isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor}
+                                    />
 
                                     <Text
                                         className='font-semibold uppercase'
                                         style={{
                                             fontSize: moderateScale(9),
-                                            color: COLORS.primaryColor
+                                            color: isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor
                                         }}
                                     >
                                         EXCLUSIVE OFFER
@@ -183,8 +187,9 @@ export default function ReferralScreen(){
                                 </Text>
 
                                 <Text
-                                    className='font-normal leading-5 ml-2'
+                                    className='font-medium ml-2'
                                     style={{
+                                        lineHeight: moderateScale(16),
                                         color: hexToRgba(COLORS.primaryBackgroundColor, 0.75),
                                         fontSize: moderateScale(12),
                                         marginTop: verticalScale(4)
@@ -397,13 +402,18 @@ export default function ReferralScreen(){
                                         paddingHorizontal: scale(12)
                                     }}
                                 >
-                                    <SendIcon width={moderateScale(18)} height={moderateScale(18)} color={COLORS.primaryColor} strokeWidth={1.8} />
+                                    <SendIcon
+                                        width={moderateScale(18)}
+                                        height={moderateScale(18)}
+                                        color={isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.65) : COLORS.primaryColor}
+                                        strokeWidth={1.8}
+                                    />
 
                                     <Text
                                         className="font-semibold"
                                         style={{
                                             fontSize: moderateScale(14),
-                                            color: COLORS.primaryColor
+                                            color: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.65) : COLORS.primaryColor
                                         }}
                                     >
                                         Share
@@ -521,13 +531,18 @@ export default function ReferralScreen(){
                                         borderRadius: moderateScale(16)
                                     }}
                                 >
-                                    <BankIcon width={moderateScale(20)} height={moderateScale(20)} color={COLORS.primaryColor} strokeWidth={1.8} />
+                                    <BankIcon
+                                        width={moderateScale(20)}
+                                        height={moderateScale(20)}
+                                        color={isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.75) : COLORS.primaryColor}
+                                        strokeWidth={1.8}
+                                    />
 
                                     <Text
                                         numberOfLines={1}
                                         className="font-bold"
                                         style={{
-                                            color: COLORS.primaryColor,
+                                            color: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.75) : COLORS.primaryColor,
                                             fontSize: moderateScale(12),
                                             marginLeft: scale(6)
                                         }}

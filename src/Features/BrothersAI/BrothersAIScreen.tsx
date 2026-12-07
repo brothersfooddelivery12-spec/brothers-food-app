@@ -7,7 +7,6 @@ import RatingIcon from "@/assets/icon/RatingIcon.svg"
 import RobotIcon from '@/assets/icon/RobotIcon.svg'
 import SparkleIcon2 from '@/assets/icon/SparkleIcon.svg'
 import SearchBar from '@/components/SearchBar'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -19,6 +18,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanima
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { scheduleOnRN } from "react-native-worklets"
+import { useAppTheme } from '../hook/use-app-theme'
 
 const MOOD_CATEGORIES = [
     {
@@ -94,6 +94,8 @@ const THUMB_RADIUS = moderateScale(9)
 const THUMB_HALF = THUMB_SIZE / 2
 
 export default function BrothersAIScreen(){
+    const { COLORS } = useAppTheme()
+
     const [search, setsearch] = useState("")
     const [debouncedSearch, setDebouncedSearch] = useState("")
     const [selectedReview, setSelectedReview] = useState("")

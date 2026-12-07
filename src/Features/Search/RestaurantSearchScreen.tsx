@@ -2,7 +2,6 @@ import BackArrowIcon from "@/assets/icon/ArrowLeft.svg"
 import LocationIcon from "@/assets/icon/LocationIcon3.svg"
 import RestaurantCard from "@/components/RestaurantCard"
 import SearchBar from "@/components/SearchBar"
-import { COLORS } from "@/constant/colors"
 import { restaurants } from "@/constant/RestaurantData"
 import { RestaurantSearchData } from "@/constant/RestaurantSearchData"
 import { hexToRgba } from "@/utils/hexToRgba"
@@ -12,6 +11,7 @@ import { useCallback, useEffect, useState } from "react"
 import { FlatList, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
+import { useAppTheme } from "../hook/use-app-theme"
 import RestaurantSearchCard from "./Components/RestaurantSearchCard"
 
 const RECENTLY_VIEWED = [
@@ -54,6 +54,8 @@ const RECENTLY_VIEWED = [
 ]
 
 export default function RestaurantSearchScreen() {
+    const { COLORS } = useAppTheme()
+
     const [search, setsearch] = useState("")
     const [debouncedSearch, setDebouncedSearch] = useState("")
 

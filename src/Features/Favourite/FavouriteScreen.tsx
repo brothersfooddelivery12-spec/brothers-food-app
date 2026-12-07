@@ -1,6 +1,5 @@
 import HeartFilledIcon from '@/assets/icon/FavouriteFilledIcon.svg'
 import SearchBar from "@/components/SearchBar"
-import { COLORS } from '@/constant/colors'
 import { FavoriteMenuItemResponse, FavoriteRestaurantResponse, getFavoriteMenuItems, getFavoriteRestaurants, removeMenuItemFromFavorites, removeRestaurantFromFavorites } from '@/Services/favorite-service'
 import { useFavouriteStore } from '@/Stores/favourite-store'
 import { useLocationStore } from '@/Stores/locationStore'
@@ -17,6 +16,7 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useCartStore } from '../../Stores/useCartStore'
 import { MenuItem } from '../Home/components/FoodCard'
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from '../hook/usePreventDoublePress'
 import FavFoodCard, { FavFood } from "./Components/FavFoodCard"
 import FavouriteTabs from './Components/FavouriteTabs'
@@ -26,6 +26,7 @@ const TITLE_HEIGHT = verticalScale(48)
 const SEARCH_BAR_HEIGHT = verticalScale(46) 
 
 export default function FavouritesScreen() {
+    const { COLORS } = useAppTheme()
     const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions()
     const insets = useSafeAreaInsets()
     const preventDoublePress = usePreventDoublePress()

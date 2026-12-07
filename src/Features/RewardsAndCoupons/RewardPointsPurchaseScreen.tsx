@@ -1,7 +1,6 @@
 import BackArrowIcon from '@/assets/icon/ArrowLeft.svg'
 import WalletIcon from '@/assets/icon/WalletFilledIcon.svg'
 import GradientButton from '@/components/GradientButton'
-import { COLORS } from "@/constant/colors"
 import { getRewardsConfig, purchaseRewardPoints, RewardConfig, verifyCashfreePayment } from '@/Services/api-service'
 import { hideLoader, showLoader } from '@/Services/loader-service'
 import { getMyWallet, Wallet } from '@/Services/wallet-service'
@@ -15,10 +14,12 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { getUpiAppIcon, getUpiAppName } from '../Checkout/CheckoutScreen'
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import { CashfreePaymentError, useCashfreeUpi } from '../hook/useCashfreeUpi'
 
 export default function RewardPointsPurchaseScreen(){
     const {showToast} = useToast()
+    const { COLORS } = useAppTheme()
     const { width } = useWindowDimensions()
 
     const horizontalPadding = scale(14)

@@ -1,12 +1,16 @@
 import AddLocationIcon from '@/assets/icon/AddLocationIcon.svg'
 import BackArrowIcon from '@/assets/icon/ArrowLeft.svg'
 import { default as ArrowRight } from '@/assets/icon/ArrowRight.svg'
+import BellOffIcon from '@/assets/icon/BellOffIcon.svg'
 import BHIMUpiIcon from '@/assets/icon/BHIMUpiIcon.svg'
+import CallIcon from '@/assets/icon/CallOutlineIcon.svg'
 import CouponIcon from '@/assets/icon/CouponFilledIcon.svg'
 import DeliveryIcon from '@/assets/icon/DeliveryIcon.svg'
 import DescriptionIcon from '@/assets/icon/DescriptionIcon.svg'
+import DoorIcon from '@/assets/icon/DoorIcon.svg'
 import EditIcon from "@/assets/icon/EditIcon.svg"
 import GooglePayIcon from '@/assets/icon/GooglePayIcon.svg'
+import HandIcon from '@/assets/icon/HandHelpingIcon.svg'
 import LocationIcon from '@/assets/icon/LocationIcon3.svg'
 import MoneyBagIcon from '@/assets/icon/MoneyBagIcon.svg'
 import PaytmIcon from '@/assets/icon/PaytmLogo.svg'
@@ -15,7 +19,6 @@ import SuperMoneyIcon from '@/assets/icon/SuperMoneyLogo.svg'
 import ClockIcon from '@/assets/icon/TimerIcon.svg'
 import UpiIcon from '@/assets/icon/upi.svg'
 import WalletIcon from '@/assets/icon/WalletFilledIcon.svg'
-import { COLORS } from '@/constant/colors'
 import OrderPriceRow from "@/Features/Cart/Components/OrderPriceRow"
 import { usePreventDoublePress } from "@/Features/hook/usePreventDoublePress"
 import { useCouponStore } from '@/Stores/useCouponStore'
@@ -38,6 +41,7 @@ import { useAddressRefreshStore } from '../../Stores/address-refresh-store'
 import { CartItem, useCartStore } from '../../Stores/useCartStore'
 import CartItemRow from '../Cart/Components/CartItemRow'
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import { CashfreePaymentError, useCashfreeUpi } from '../hook/useCashfreeUpi'
 import AddressCard from "./Components/AddressCard"
 
@@ -96,6 +100,7 @@ export const getUpiAppName = (packageName: string) => {
 }
 
 export default function CheckoutScreen() {
+    const { COLORS } = useAppTheme()
     const { restaurantId } = useLocalSearchParams<{restaurantId: string}>()
     const insets = useSafeAreaInsets()
     const preventDoublePress = usePreventDoublePress()
@@ -545,9 +550,7 @@ export default function CheckoutScreen() {
             // from its payment result screen.
             // Verify with backend before treating it as failed.
             if (error.orderId) {
-                await handleVerifyPayment(
-                    error.orderId
-                )
+                await handleVerifyPayment(error.orderId)
 
                 return
             }
@@ -563,8 +566,7 @@ export default function CheckoutScreen() {
         },
         [
             handleVerifyPayment,
-            hideLoader,
-            showToast
+            hideLoader
         ]
     )
 
@@ -1420,7 +1422,7 @@ export default function CheckoutScreen() {
                                         padding: moderateScale(12)
                                     }}
                                 >
-                                    <View className="flex-row items-center justify-between mb-2">
+                                    <View className="flex-row items-center justify-between mb-3">
                                         <View className="flex-row items-center">
                                             <DescriptionIcon
                                                 width={moderateScale(22)}
@@ -1482,28 +1484,70 @@ export default function CheckoutScreen() {
                                                 </Text>
                                             ) : null}
 
-                                            {[
-                                                { label: "Don't ring the bell", value: savedInstructions.dont_ring_bell },
-                                                { label: "Call before delivery", value: savedInstructions.call_before_delivery },
-                                                { label: "Leave at the gate", value: savedInstructions.leave_at_gate },
-                                                { label: "Hand it to me", value: savedInstructions.hand_to_me }
-                                            ]
-                                                .filter(item => item.value)
-                                                .map((item, index) => (
-                                                    <View
-                                                        key={index}
-                                                        className="flex-row items-center mb-2"
-                                                    >
-                                                        <Text
-                                                            style={{
-                                                                color: COLORS.primaryTextColor,
-                                                                fontSize: moderateScale(12)
-                                                            }}
-                                                        >
-                                                            ✓ {item.label}
-                                                        </Text>
-                                                    </View>
-                                                ))}
+                                            <View className="flex-row flex-wrap gap-2">
+                                                {[
+                                                    {
+                                                        id: "dont_ring_bell",
+                                                        label: "Don't ring the bell",
+                                                        value: savedInstructions.dont_ring_bell,
+                                                        Icon: BellOffIcon
+                                                    },
+                                                    {
+                                                        id: "call_before_delivery",
+                                                        label: "Call before delivery",
+                                                        value: savedInstructions.call_before_delivery,
+                                                        Icon: CallIcon
+                                                    },
+                                                    {
+                                                        id: "leave_at_gate",
+                                                        label: "Leave at the gate",
+                                                        value: savedInstructions.leave_at_gate,
+                                                        Icon: DoorIcon
+                                                    },
+                                                    {
+                                                        id: "hand_to_me",
+                                                        label: "Hand it to me",
+                                                        value: savedInstructions.hand_to_me,
+                                                        Icon: HandIcon
+                                                    }
+                                                ]
+                                                    .filter(item => item.value)
+                                                    .map((item) => {
+                                                        const Icon = item.Icon
+
+                                                        return (
+                                                            <View
+                                                                key={item.id}
+                                                                className="flex-row items-center"
+                                                                style={{
+                                                                    borderWidth: moderateScale(0.5),
+                                                                    borderRadius: moderateScale(18),
+                                                                    paddingHorizontal: scale(10),
+                                                                    paddingVertical: verticalScale(6),
+                                                                    backgroundColor: COLORS.secondaryColor,
+                                                                    borderColor: COLORS.secondaryColor
+                                                                }}
+                                                            >
+                                                                <Icon
+                                                                    width={moderateScale(14)}
+                                                                    height={moderateScale(14)}
+                                                                    color={COLORS.primaryBackgroundColor}
+                                                                    strokeWidth={1.8}
+                                                                />
+
+                                                                <Text
+                                                                    className="font-medium ml-1.5"
+                                                                    style={{
+                                                                        color: COLORS.primaryBackgroundColor,
+                                                                        fontSize: moderateScale(10)
+                                                                    }}
+                                                                >
+                                                                    {item.label}
+                                                                </Text>
+                                                            </View>
+                                                        )
+                                                    })}
+                                            </View>
 
                                             {!savedInstructions.note?.trim() &&
                                                 !savedInstructions.dont_ring_bell &&
@@ -2344,7 +2388,10 @@ export default function CheckoutScreen() {
                                                 height={moderateScale(18)}
                                                 color={COLORS.primaryColor}
                                                 strokeWidth={2}
-                                                style={{ marginRight: -moderateScale(8) }}
+                                                style={{
+                                                    marginRight: -moderateScale(8),
+                                                    marginLeft: -moderateScale(4)
+                                                }}
                                             />
                                         )}
                                     </>

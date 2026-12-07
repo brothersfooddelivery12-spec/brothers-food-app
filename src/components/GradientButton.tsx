@@ -1,4 +1,4 @@
-import { COLORS } from "@/constant/colors"
+import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { LinearGradient } from "expo-linear-gradient"
 import LottieView from "lottie-react-native"
 import { Text, TouchableOpacity, View } from "react-native"
@@ -11,6 +11,8 @@ type GradientButtonProps = {
 }
 
 export default function GradientButton({ title, onPress, loading = false }: GradientButtonProps) {
+    const { COLORS } = useAppTheme()
+
     return(
         <TouchableOpacity
             activeOpacity={0.95} 
@@ -21,19 +23,13 @@ export default function GradientButton({ title, onPress, loading = false }: Grad
             <View
                 style={{
                     marginTop: verticalScale(22),
-                    borderRadius: moderateScale(32),
-
-                    shadowColor: COLORS.primaryColor,
-                    shadowOffset: { width: 0, height: verticalScale(8) },
-                    shadowOpacity: 0.35,
-                    shadowRadius: moderateScale(10),
-                    elevation: 6
+                    borderRadius: moderateScale(32)
                 }}
             >
                 <LinearGradient
                     colors={[
-                        COLORS.brandGradientStart,
-                        COLORS.brandGradientEnd
+                        COLORS.primaryColor,
+                        COLORS.primaryColor
                     ]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}

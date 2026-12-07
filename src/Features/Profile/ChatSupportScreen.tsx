@@ -3,7 +3,6 @@ import BackArrowIcon from '@/assets/icon/ArrowLeft.svg'
 import DateIcon from '@/assets/icon/DateIcon.svg'
 import RatingIcon from '@/assets/icon/RatingIcon.svg'
 import SendHorizontalIcon from '@/assets/icon/SendHorizontalIcon.svg'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
 import { router } from "expo-router"
@@ -13,6 +12,7 @@ import { FlatList, ScrollView, StatusBar, Text, TextInput, TouchableOpacity, Vie
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
+import { useAppTheme } from '../hook/use-app-theme'
 import ChatMessage, { ChatMessageItem } from './Components/ChatMessage'
 
 const CHAT_MESSAGES: ChatMessageItem[] = [
@@ -61,6 +61,7 @@ const QUICK_SUPPORT_OPTIONS = [
 ]
 
 export default function ChatSupportScreen(){
+    const { COLORS } = useAppTheme()
     const isOnline = true
     const [message, setMessage] = useState("")
 

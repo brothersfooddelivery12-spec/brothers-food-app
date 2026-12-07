@@ -1,7 +1,7 @@
 import RatingIcon from '@/assets/icon/RatingIcon.svg'
 import RatingIcon2 from '@/assets/icon/RatingIcon2.svg'
 import RatingIcon3 from '@/assets/icon/RatingIcon3.svg'
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { View } from 'react-native'
 import { moderateScale } from 'react-native-size-matters'
 
@@ -11,6 +11,8 @@ interface RatingStarsProps {
 }
 
 const RatingStars = ({ rating, size = 16 }: RatingStarsProps) => {
+    const { COLORS } = useAppTheme()
+
     return (
         <View
             className="flex-row items-center"

@@ -1,7 +1,7 @@
 import DeleteIcon from '@/assets/icon/DeleteIcon.svg'
 import LocationIcon from '@/assets/icon/LocationIcon2.svg'
 import LogoutIcon from '@/assets/icon/LogoutIcon.svg'
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { hexToRgba } from '@/utils/hexToRgba'
 import LottieView from 'lottie-react-native'
 import { Modal, Pressable, Text, TouchableOpacity, View } from "react-native"
@@ -10,7 +10,14 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 
 type AccountActionDialogProps = {
     visible: boolean
-    type: "logout" | "delete" | "address-delete" | "set-default-address" | "cancel-order"
+    type:
+        | "logout"
+        | "delete"
+        | "address-delete"
+        | "set-default-address"
+        | "cancel-order"
+        | "mark-all-read"
+        | "delete-all-notifications"
     loading?: boolean
 
     addressLabel?: string
@@ -29,6 +36,7 @@ export default function AccountActionDialog({
     onCancel,
     onConfirm
 }: AccountActionDialogProps) {
+    const { COLORS } = useAppTheme()
     const insets = useSafeAreaInsets()
 
     const isLogout = type === "logout"
@@ -36,6 +44,8 @@ export default function AccountActionDialog({
     const isAddressDelete = type === "address-delete"
     const isSetDefault = type === "set-default-address"
     const isCancelOrder = type === "cancel-order"
+    const isMarkAllRead = type === "mark-all-read"
+    const isDeleteAllNotifications = type === "delete-all-notifications"
 
     const isDanger = isDeleteAccount
 
@@ -47,7 +57,11 @@ export default function AccountActionDialog({
                 ? "Set as Default"
                 : isCancelOrder
                     ? "Cancel Order"
-                    : "Delete Account"
+                    : isMarkAllRead
+                        ? "Mark All as Read"
+                        : isDeleteAllNotifications
+                            ? "Delete All Notifications"
+                            : "Delete Account"
 
     const description = isLogout
         ? "Are you sure you want to log out of your Brothers account?"
@@ -69,6 +83,10 @@ export default function AccountActionDialog({
                             ? `your order from "${restaurantName}"`
                             : "this order"
                     }? Once cancelled, this order cannot be restored.`
+                    : isMarkAllRead
+                        ? "Are you sure you want to mark all your notifications as read?"
+                        : isDeleteAllNotifications
+                            ? "Are you sure you want to delete all your notifications? This action cannot be undone."
                     : "Are you sure you want to delete your account? All your account data will be permanently removed and this action cannot be undone."
 
     const confirmText = isLogout
@@ -77,7 +95,11 @@ export default function AccountActionDialog({
             ? "Set Default"
             : isCancelOrder
                 ? "Cancel Order"
-                : "Delete"
+                : isMarkAllRead
+                    ? "Mark All Read"
+                    : isDeleteAllNotifications
+                        ? "Delete All"
+                        : "Delete"
 
     return (
         <Modal
@@ -144,7 +166,7 @@ export default function AccountActionDialog({
                                 <DeleteIcon
                                     width={moderateScale(20)}
                                     height={moderateScale(20)}
-                                    color= {isDanger ? "rgba(220, 38, 38, 0.9)" : "#3F2516"}
+                                    color= {isDanger ? "rgba(220, 38, 38, 0.9)" : COLORS.primaryColor}
                                     strokeWidth={1.8}
                                 />
                             )}

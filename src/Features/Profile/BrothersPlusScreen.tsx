@@ -14,7 +14,6 @@ import VerifyIcon from '@/assets/icon/SecurityIcon.svg'
 import StarBadgeIcon from '@/assets/icon/StarBadgeIcon.svg'
 import CheckCircleIcon from '@/assets/icon/SuccessIcon2.svg'
 import ProfileIcon from '@/assets/icon/UserIcon.svg'
-import { COLORS } from '@/constant/colors'
 import { getMembershipPlans, getMyMemberships, MembershipBenefit, MembershipCode, MembershipPlan, MyMembershipResponse } from '@/Services/api-service'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
@@ -25,6 +24,7 @@ import { FlatList, StatusBar, Text, TouchableOpacity, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import BenefitCard, { BenefitItem } from './Components/BenefitCard'
 import MembershipPlanModal from './Components/MembershipPlanModal'
 
@@ -102,6 +102,7 @@ export const LOCKED_MEMBERSHIP_FEATURES = [
 ]
 
 export default function BrothersPlusScreen(){
+    const { COLORS, isDark } = useAppTheme()
     const {showToast} = useToast()
 
     const flatListRef = useRef<FlatList<any>>(null)
@@ -353,7 +354,7 @@ export default function BrothersPlusScreen(){
                             >
                                 <View className='justify-center flex-1 items-start'>
                                     <View
-                                        className='flex-row items-center justify-center gap-2'
+                                        className='flex-row items-center justify-center gap-1'
                                         style={{
                                             backgroundColor: COLORS.accentLightColor,
                                             borderRadius: moderateScale(18),
@@ -362,13 +363,17 @@ export default function BrothersPlusScreen(){
                                             paddingVertical: verticalScale(3)
                                         }}
                                     >
-                                        <CrownIcon width={moderateScale(16)} height={moderateScale(16)} color={COLORS.primaryColor} />
+                                        <CrownIcon
+                                            width={moderateScale(16)}
+                                            height={moderateScale(16)}
+                                            color={isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor}
+                                        />
     
                                         <Text
                                             className='font-semibold'
                                             style={{
                                                 fontSize: moderateScale(9),
-                                                color: COLORS.primaryColor
+                                                color: isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor
                                             }}
                                         >
                                             VIP MEMBERSHIP
@@ -387,8 +392,9 @@ export default function BrothersPlusScreen(){
                                     </Text>
     
                                     <Text
-                                        className='font-normal leading-5 ml-2'
+                                        className='font-medium ml-2'
                                         style={{
+                                            lineHeight: moderateScale(16),
                                             color: hexToRgba(COLORS.primaryBackgroundColor, 0.75),
                                             fontSize: moderateScale(12),
                                             marginTop: verticalScale(4)
@@ -427,18 +433,24 @@ export default function BrothersPlusScreen(){
                                         backgroundColor: COLORS.accentLightColor,
                                         top: verticalScale(12),
                                         right: scale(12),
-                                        paddingHorizontal: scale(8),
+                                        paddingRight: scale(8),
+                                        paddingLeft: scale(6),
                                         paddingVertical: verticalScale(3),
                                         borderRadius: moderateScale(12),
                                         zIndex: 10
                                     }}
                                 >
-                                    <LockIcon width={moderateScale(14)} height={moderateScale(14)} color={COLORS.primaryColor} strokeWidth={1.8} />
+                                    <LockIcon
+                                        width={moderateScale(14)}
+                                        height={moderateScale(14)}
+                                        color={isDark ? COLORS.secondaryBackgroundColor : COLORS.primaryColor}
+                                        strokeWidth={1.5}
+                                    />
     
                                     <Text
                                         className="font-semibold uppercase"
                                         style={{
-                                            color: COLORS.primaryColor,
+                                            color: isDark ? COLORS.secondaryBackgroundColor : COLORS.primaryColor,
                                             fontSize: moderateScale(7),
                                             letterSpacing: 0.3
                                         }}
@@ -655,7 +667,7 @@ export default function BrothersPlusScreen(){
                                                     <Text
                                                         className="font-bold uppercase"
                                                         style={{
-                                                            color: COLORS.primaryColor,
+                                                            color: isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor,
                                                             fontSize: moderateScale(9),
                                                             letterSpacing: 0.3
                                                         }}

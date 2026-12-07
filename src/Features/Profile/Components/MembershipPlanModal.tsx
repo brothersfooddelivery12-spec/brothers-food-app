@@ -1,7 +1,7 @@
 import CrownIcon from '@/assets/icon/CrownIcon.svg'
 import CheckCircleIcon from '@/assets/icon/SuccessIcon2.svg'
 import WalletIcon from '@/assets/icon/WalletFilledIcon.svg'
-import { COLORS } from "@/constant/colors"
+import { LIGHT_COLORS } from "@/constant/colors"
 import { getUpiAppIcon, getUpiAppName } from '@/Features/Checkout/CheckoutScreen'
 import { useToast } from '@/Features/hook/ToastContext'
 import { CashfreePaymentError, useCashfreeUpi } from '@/Features/hook/useCashfreeUpi'
@@ -463,8 +463,8 @@ export default function MembershipPlanModal({
                 <View
                     className="overflow-hidden"
                     style={{
-                        backgroundColor: COLORS.primaryBackgroundColor,
-                        borderColor: hexToRgba(COLORS.primaryTextColor, 0.1),
+                        backgroundColor: LIGHT_COLORS.primaryBackgroundColor,
+                        borderColor: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.1),
                         borderWidth: moderateScale(0.7),
                         marginHorizontal: scale(8),
                         marginBottom: insets.bottom + verticalScale(12),
@@ -487,10 +487,10 @@ export default function MembershipPlanModal({
                                     width: moderateScale(42),
                                     height: moderateScale(42),
                                     borderRadius: moderateScale(14),
-                                    backgroundColor: hexToRgba(COLORS.accentColor, 0.15)
+                                    backgroundColor: hexToRgba(LIGHT_COLORS.accentColor, 0.15)
                                 }}
                             >
-                                <CrownIcon width={moderateScale(24)} height={moderateScale(24)} color={COLORS.secondaryColor} />
+                                <CrownIcon width={moderateScale(24)} height={moderateScale(24)} color={LIGHT_COLORS.secondaryColor} />
                             </View>
 
                             <View
@@ -501,7 +501,7 @@ export default function MembershipPlanModal({
                                     className="font-extrabold"
                                     style={{
                                         fontSize: moderateScale(16),
-                                        color: COLORS.primaryTextColor
+                                        color: LIGHT_COLORS.primaryTextColor
                                     }}
                                 >
                                     {plan.name}
@@ -511,7 +511,7 @@ export default function MembershipPlanModal({
                                     className="font-medium"
                                     style={{
                                         fontSize: moderateScale(10.5),
-                                        color: hexToRgba(COLORS.primaryTextColor, 0.65),
+                                        color: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.65),
 
                                         marginTop: verticalScale(1)
                                     }}
@@ -525,13 +525,13 @@ export default function MembershipPlanModal({
                             className="relative py-6 px-5 items-center justify-center"
                             style={{
                                 backgroundColor: isVip
-                                    ? hexToRgba(COLORS.accentColor, 0.1)
+                                    ? hexToRgba(LIGHT_COLORS.accentColor, 0.1)
                                     : isPlus
-                                        ? hexToRgba(COLORS.neutralSurfaceColor, 0.45)
-                                        : COLORS.secondaryBackgroundColor,
+                                        ? hexToRgba(LIGHT_COLORS.neutralSurfaceColor, 0.45)
+                                        : LIGHT_COLORS.secondaryBackgroundColor,
                                 borderColor: isVip
-                                    ? hexToRgba(COLORS.accentColor, 0.15)
-                                    : hexToRgba(COLORS.primaryTextColor, 0.1),
+                                    ? hexToRgba(LIGHT_COLORS.accentColor, 0.15)
+                                    : hexToRgba(LIGHT_COLORS.primaryTextColor, 0.1),
                                 borderWidth: moderateScale(0.5),
                                 borderRadius: moderateScale(22),
                                 marginTop: moderateScale(24)
@@ -541,7 +541,7 @@ export default function MembershipPlanModal({
                                 <View
                                     className="absolute items-center justify-center"
                                     style={{
-                                        backgroundColor: COLORS.accentLightColor,
+                                        backgroundColor: LIGHT_COLORS.accentLightColor,
                                         top: 0,
                                         alignSelf: "center",
                                         transform: [
@@ -558,7 +558,7 @@ export default function MembershipPlanModal({
                                     <Text
                                         className="font-bold uppercase"
                                         style={{
-                                            color: COLORS.primaryColor,
+                                            color: LIGHT_COLORS.primaryColor,
                                             fontSize: moderateScale(9),
                                             letterSpacing: 0.3
                                         }}
@@ -571,7 +571,7 @@ export default function MembershipPlanModal({
                             <View className="flex-row items-center justify-center w-full">
                                 <View
                                     style={{
-                                        backgroundColor: hexToRgba(COLORS.primaryTextColor, 0.2),
+                                        backgroundColor: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.2),
                                         height: verticalScale(0.7),
                                         width: scale(30)
                                     }}
@@ -580,7 +580,7 @@ export default function MembershipPlanModal({
                                 <Text
                                     className="font-medium uppercase"
                                     style={{
-                                        color: hexToRgba(COLORS.primaryTextColor, 0.65),
+                                        color: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.65),
                                         fontSize: moderateScale(13),
                                         marginHorizontal: scale(8)
                                     }}
@@ -590,7 +590,7 @@ export default function MembershipPlanModal({
 
                                 <View
                                     style={{
-                                        backgroundColor: hexToRgba(COLORS.primaryTextColor, 0.2),
+                                        backgroundColor: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.2),
                                         height: verticalScale(0.7),
                                         width: scale(30)
                                     }}
@@ -600,7 +600,7 @@ export default function MembershipPlanModal({
                             <Text
                                 className="font-extrabold tracking-wide"
                                 style={{
-                                    color: COLORS.primaryTextColor,
+                                    color: LIGHT_COLORS.primaryTextColor,
                                     fontSize: moderateScale(32),
                                     marginTop: verticalScale(10)
                                 }}
@@ -609,7 +609,7 @@ export default function MembershipPlanModal({
                                     <Text
                                         className="font-extrabold"
                                         style={{
-                                            color: COLORS.primaryTextColor,
+                                            color: LIGHT_COLORS.primaryTextColor,
                                             fontSize: moderateScale(22)
                                         }}
                                     >
@@ -627,7 +627,7 @@ export default function MembershipPlanModal({
                                 <Text
                                     className="font-medium"
                                     style={{
-                                        color: hexToRgba(COLORS.primaryTextColor, 0.65),
+                                        color: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.65),
                                         fontSize: moderateScale(11),
                                         marginTop: verticalScale(2)
                                     }}
@@ -641,7 +641,7 @@ export default function MembershipPlanModal({
                                 style={{
                                     width: "85%",
                                     height: moderateScale(0.7),
-                                    backgroundColor: hexToRgba(COLORS.primaryTextColor, 0.1),
+                                    backgroundColor: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.1),
                                     marginVertical: verticalScale(8),
                                     marginHorizontal: scale(22)
                                 }}
@@ -650,7 +650,7 @@ export default function MembershipPlanModal({
                             <Text
                                 className="font-medium text-center"
                                 style={{
-                                    color: hexToRgba(COLORS.primaryTextColor, 0.75),
+                                    color: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.75),
                                     fontSize: moderateScale(11),
                                     paddingHorizontal: scale(10)
                                 }}
@@ -672,14 +672,14 @@ export default function MembershipPlanModal({
                                             <CheckCircleIcon
                                                 width={moderateScale(17)}
                                                 height={moderateScale(17)}
-                                                color={COLORS.activeStatusTextColor}
+                                                color={LIGHT_COLORS.activeStatusTextColor}
                                             />
 
                                             <Text
                                                 className="font-medium"
                                                 style={{
                                                     fontSize: moderateScale(12),
-                                                    color: hexToRgba(COLORS.primaryTextColor, 0.75)
+                                                    color: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.75)
                                                 }}
                                             >
                                                 {benefit}
@@ -693,7 +693,7 @@ export default function MembershipPlanModal({
                         <Text
                             className="font-medium text-center"
                             style={{
-                                color: hexToRgba(COLORS.primaryTextColor, 0.65),
+                                color: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.65),
                                 fontSize: moderateScale(10.5),
                                 lineHeight: moderateScale(16),
                                 marginTop: verticalScale(14)
@@ -714,7 +714,7 @@ export default function MembershipPlanModal({
                                 <Text
                                     className="font-bold"
                                     style={{
-                                        color: COLORS.primaryTextColor,
+                                        color: LIGHT_COLORS.primaryTextColor,
                                         fontSize: moderateScale(13)
                                     }}
                                 >
@@ -724,7 +724,7 @@ export default function MembershipPlanModal({
                                 <Text
                                     className="font-medium"
                                     style={{
-                                        color: hexToRgba(COLORS.primaryTextColor, 0.65),
+                                        color: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.65),
                                         fontSize: moderateScale(10),
                                         marginTop: verticalScale(2)
                                     }}
@@ -740,7 +740,7 @@ export default function MembershipPlanModal({
                                     className="font-semibold"
                                     style={{
                                         fontSize: moderateScale(10),
-                                        color: hexToRgba(COLORS.primaryTextColor, 0.65),
+                                        color: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.65),
                                         marginBottom: verticalScale(7),
                                         marginTop: verticalScale(4)
                                     }}
@@ -753,8 +753,8 @@ export default function MembershipPlanModal({
                                     style={{
                                         borderRadius: moderateScale(20),
                                         borderWidth: moderateScale(0.5),
-                                        backgroundColor: COLORS.secondaryBackgroundColor,
-                                        borderColor: hexToRgba(COLORS.primaryTextColor, 0.1)
+                                        backgroundColor: LIGHT_COLORS.secondaryBackgroundColor,
+                                        borderColor: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.1)
                                     }}
                                 >
                                     {savedDeviceUpiMethods.map((item, index) => {
@@ -780,12 +780,12 @@ export default function MembershipPlanModal({
                                                     <View
                                                         className="items-center justify-center rounded-full"
                                                         style={{
-                                                            backgroundColor: hexToRgba(COLORS.neutralSurfaceColor, 0.65),
+                                                            backgroundColor: hexToRgba(LIGHT_COLORS.neutralSurfaceColor, 0.65),
                                                             width: moderateScale(40),
                                                             height: moderateScale(40)
                                                         }}
                                                     >
-                                                        <Icon width={moderateScale(item.size)} height={moderateScale(item.size)} color={COLORS.primaryTextColor} />
+                                                        <Icon width={moderateScale(item.size)} height={moderateScale(item.size)} color={LIGHT_COLORS.primaryTextColor} />
                                                     </View>
         
                                                     <View className="flex-1 ml-3">
@@ -793,7 +793,7 @@ export default function MembershipPlanModal({
                                                             className="font-semibold"
                                                             style={{
                                                                 fontSize: moderateScale(13),
-                                                                color: COLORS.primaryTextColor
+                                                                color: LIGHT_COLORS.primaryTextColor
                                                             }}
                                                         >
                                                             {item.title}
@@ -804,7 +804,7 @@ export default function MembershipPlanModal({
                                                                 className="font-medium mt-1"
                                                                 style={{
                                                                     fontSize: moderateScale(10),
-                                                                    color: hexToRgba(COLORS.primaryTextColor, 0.65)
+                                                                    color: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.65)
                                                                 }}
                                                             >
                                                                 {item.description}
@@ -815,7 +815,7 @@ export default function MembershipPlanModal({
                                                     <View
                                                         className='items-center justify-center'
                                                         style={{
-                                                            borderColor: hexToRgba(COLORS.primaryTextColor, 0.1),
+                                                            borderColor: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.1),
                                                             borderWidth: moderateScale(0.7),
                                                             borderRadius: moderateScale(8),
                                                             paddingHorizontal: scale(8),
@@ -826,7 +826,7 @@ export default function MembershipPlanModal({
                                                             className='font-medium uppercase'
                                                             style={{
                                                                 fontSize: moderateScale(9),
-                                                                color: COLORS.primaryTextColor
+                                                                color: LIGHT_COLORS.primaryTextColor
                                                             }}
                                                         >
                                                             {item.paymentType}
@@ -841,8 +841,8 @@ export default function MembershipPlanModal({
                                                             borderRadius: "100%",
                                                             borderWidth: moderateScale(2),
                                                             borderColor: isSelected
-                                                                ? COLORS.secondaryColor
-                                                                : hexToRgba(COLORS.neutralSurfaceColor, 0.85)
+                                                                ? LIGHT_COLORS.secondaryColor
+                                                                : hexToRgba(LIGHT_COLORS.neutralSurfaceColor, 0.85)
                                                         }}
                                                     >
                                                         {isSelected && (
@@ -851,7 +851,7 @@ export default function MembershipPlanModal({
                                                                     width: moderateScale(12),
                                                                     height: moderateScale(12),
                                                                     borderRadius: "100%",
-                                                                    backgroundColor: COLORS.secondaryColor
+                                                                    backgroundColor: LIGHT_COLORS.secondaryColor
                                                                 }}
                                                             />
                                                         )}
@@ -861,7 +861,7 @@ export default function MembershipPlanModal({
                                                 {!isLast && (
                                                     <View
                                                         style={{
-                                                            backgroundColor: hexToRgba(COLORS.primaryTextColor, 0.1),
+                                                            backgroundColor: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.1),
                                                             height: 1,
                                                             marginHorizontal: scale(14)
                                                         }}
@@ -880,7 +880,7 @@ export default function MembershipPlanModal({
                                     className="font-semibold"
                                     style={{
                                         fontSize: moderateScale(10),
-                                        color: hexToRgba(COLORS.primaryTextColor, 0.65),
+                                        color: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.65),
                                         marginTop: verticalScale(12),
                                         marginBottom: verticalScale(7)
                                     }}
@@ -891,8 +891,8 @@ export default function MembershipPlanModal({
                                 <View
                                     className="overflow-hidden"
                                     style={{
-                                        backgroundColor: COLORS.secondaryBackgroundColor,
-                                        borderColor: hexToRgba(COLORS.primaryTextColor, 0.1),
+                                        backgroundColor: LIGHT_COLORS.secondaryBackgroundColor,
+                                        borderColor: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.1),
                                         borderRadius: moderateScale(20),
                                         borderWidth: moderateScale(0.5)
                                     }}
@@ -923,7 +923,7 @@ export default function MembershipPlanModal({
                                                     <View
                                                         className="items-center justify-center rounded-full"
                                                         style={{
-                                                            backgroundColor: hexToRgba(COLORS.neutralSurfaceColor, 0.65),
+                                                            backgroundColor: hexToRgba(LIGHT_COLORS.neutralSurfaceColor, 0.65),
                                                             width: moderateScale(40),
                                                             height: moderateScale(40)
                                                         }}
@@ -936,7 +936,7 @@ export default function MembershipPlanModal({
                                                             className="font-semibold"
                                                             style={{
                                                                 fontSize: moderateScale(13),
-                                                                color: COLORS.primaryTextColor
+                                                                color: LIGHT_COLORS.primaryTextColor
                                                             }}
                                                         >
                                                             {item.title}
@@ -946,7 +946,7 @@ export default function MembershipPlanModal({
                                                             className="font-medium mt-1"
                                                             style={{
                                                                 fontSize: moderateScale(10),
-                                                                color: hexToRgba(COLORS.primaryTextColor, 0.65)
+                                                                color: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.65)
                                                             }}
                                                         >
                                                             {item.description}
@@ -961,8 +961,8 @@ export default function MembershipPlanModal({
                                                             borderRadius: "100%",
                                                             borderWidth: moderateScale(2),
                                                             borderColor: isSelected
-                                                                ? COLORS.secondaryColor
-                                                                : hexToRgba(COLORS.neutralSurfaceColor, 0.85)
+                                                                ? LIGHT_COLORS.secondaryColor
+                                                                : hexToRgba(LIGHT_COLORS.neutralSurfaceColor, 0.85)
                                                         }}
                                                     >
                                                         {isSelected && (
@@ -971,7 +971,7 @@ export default function MembershipPlanModal({
                                                                     width: moderateScale(12),
                                                                     height: moderateScale(12),
                                                                     borderRadius: "100%",
-                                                                    backgroundColor: COLORS.secondaryColor
+                                                                    backgroundColor: LIGHT_COLORS.secondaryColor
                                                                 }}
                                                             />
                                                         )}
@@ -981,7 +981,7 @@ export default function MembershipPlanModal({
                                                 {!isLast && (
                                                     <View
                                                         style={{
-                                                            backgroundColor: hexToRgba(COLORS.primaryTextColor, 0.1),
+                                                            backgroundColor: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.1),
                                                             height: moderateScale(0.7),
                                                             marginHorizontal: scale(14)
                                                         }}
@@ -998,7 +998,7 @@ export default function MembershipPlanModal({
                             className="font-medium mt-4 mb-2"
                             style={{
                                 fontSize: moderateScale(12),
-                                color: COLORS.primaryTextColor
+                                color: LIGHT_COLORS.primaryTextColor
                             }}
                         >
                             Other Payment Options
@@ -1009,8 +1009,8 @@ export default function MembershipPlanModal({
                             style={{
                                 borderRadius: moderateScale(20),
                                 borderWidth: moderateScale(0.5),
-                                backgroundColor: COLORS.secondaryBackgroundColor,
-                                borderColor: hexToRgba(COLORS.primaryTextColor, 0.1)
+                                backgroundColor: LIGHT_COLORS.secondaryBackgroundColor,
+                                borderColor: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.1)
                             }}
                         >
                             {OTHER_PAYMENT_METHODS.map((item, index) => {
@@ -1032,12 +1032,12 @@ export default function MembershipPlanModal({
                                             <View
                                                 className="items-center justify-center rounded-full"
                                                 style={{
-                                                    backgroundColor: hexToRgba(COLORS.accentColor, 0.15),
+                                                    backgroundColor: hexToRgba(LIGHT_COLORS.accentColor, 0.15),
                                                     width: moderateScale(42),
                                                     height: moderateScale(42)
                                                 }}
                                             >
-                                                <Icon width={moderateScale(22)} height={moderateScale(22)} color={COLORS.primaryColor} strokeWidth={1.8} />
+                                                <Icon width={moderateScale(22)} height={moderateScale(22)} color={LIGHT_COLORS.primaryColor} strokeWidth={1.8} />
                                             </View>
 
                                             <View
@@ -1049,7 +1049,7 @@ export default function MembershipPlanModal({
                                                         className="font-semibold"
                                                         style={{
                                                             fontSize: moderateScale(13),
-                                                            color: COLORS.primaryTextColor
+                                                            color: LIGHT_COLORS.primaryTextColor
                                                         }}
                                                     >
                                                         {item.title}
@@ -1058,7 +1058,7 @@ export default function MembershipPlanModal({
                                                     {item.badge && (
                                                         <View
                                                             style={{
-                                                                backgroundColor: hexToRgba(COLORS.accentColor, 0.20),
+                                                                backgroundColor: hexToRgba(LIGHT_COLORS.accentColor, 0.20),
                                                                 borderRadius: moderateScale(12),
                                                                 paddingHorizontal: scale(8),
                                                                 paddingVertical: verticalScale(3)
@@ -1067,7 +1067,7 @@ export default function MembershipPlanModal({
                                                             <Text
                                                                 className="font-medium"
                                                                 style={{
-                                                                    color: COLORS.primaryColor,
+                                                                    color: LIGHT_COLORS.primaryColor,
                                                                     fontSize: moderateScale(9.5)
                                                                 }}
                                                             >
@@ -1080,7 +1080,7 @@ export default function MembershipPlanModal({
                                                 <Text
                                                     className="font-medium"
                                                     style={{
-                                                        color: hexToRgba(COLORS.primaryTextColor, 0.65),
+                                                        color: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.65),
                                                         fontSize: moderateScale(10.5),
                                                         marginTop: verticalScale(2)
                                                     }}
@@ -1097,8 +1097,8 @@ export default function MembershipPlanModal({
                                                     borderRadius: "100%",
                                                     borderWidth: moderateScale(2),
                                                     borderColor: isSelected
-                                                        ? COLORS.secondaryColor
-                                                        : hexToRgba(COLORS.neutralSurfaceColor, 0.85)
+                                                        ? LIGHT_COLORS.secondaryColor
+                                                        : hexToRgba(LIGHT_COLORS.neutralSurfaceColor, 0.85)
                                                 }}
                                             >
                                                 {isSelected && (
@@ -1107,7 +1107,7 @@ export default function MembershipPlanModal({
                                                             width: moderateScale(14),
                                                             height: moderateScale(14),
                                                             borderRadius: "100%",
-                                                            backgroundColor: COLORS.secondaryColor
+                                                            backgroundColor: LIGHT_COLORS.secondaryColor
                                                         }}
                                                     />
                                                 )}
@@ -1117,7 +1117,7 @@ export default function MembershipPlanModal({
                                         {!isLast && (
                                             <View
                                                 style={{
-                                                    backgroundColor: hexToRgba(COLORS.primaryTextColor, 0.1),
+                                                    backgroundColor: hexToRgba(LIGHT_COLORS.primaryTextColor, 0.1),
                                                     height: moderateScale(0.5),
                                                     marginHorizontal: scale(14)
                                                 }}
@@ -1141,7 +1141,7 @@ export default function MembershipPlanModal({
                                 onPress={onCancel}
                                 className="flex-1 items-center justify-center"
                                 style={{
-                                    backgroundColor: hexToRgba(COLORS.neutralSurfaceColor, 0.75),
+                                    backgroundColor: hexToRgba(LIGHT_COLORS.neutralSurfaceColor, 0.75),
                                     height: verticalScale(44),
                                     borderRadius: moderateScale(20)
                                 }}
@@ -1149,7 +1149,7 @@ export default function MembershipPlanModal({
                                 <Text
                                     className="font-medium"
                                     style={{
-                                        color: COLORS.primaryTextColor,
+                                        color: LIGHT_COLORS.primaryTextColor,
                                         fontSize: moderateScale(13)
                                     }}
                                 >
@@ -1162,7 +1162,7 @@ export default function MembershipPlanModal({
                                 onPress={handleMembershipPurchase}
                                 className="flex-1 items-center justify-center"
                                 style={{
-                                    backgroundColor: COLORS.primaryColor,
+                                    backgroundColor: LIGHT_COLORS.primaryColor,
                                     height: verticalScale(44),
                                     borderRadius: moderateScale(20)
                                 }}
@@ -1183,7 +1183,7 @@ export default function MembershipPlanModal({
                                     <Text
                                         className="font-semibold"
                                         style={{
-                                            color: COLORS.primaryBackgroundColor,
+                                            color: LIGHT_COLORS.primaryBackgroundColor,
                                             fontSize: moderateScale(12.5)
                                         }}
                                     >

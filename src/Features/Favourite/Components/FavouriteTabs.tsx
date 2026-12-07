@@ -1,6 +1,6 @@
 import FoodIcon from '@/assets/icon/FoodIcon.svg'
 import RestaurantIcon from '@/assets/icon/StoreIcon.svg'
-import { COLORS } from '@/constant/colors'
+import { useAppTheme } from '@/Features/hook/use-app-theme'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { memo, useEffect } from "react"
 import { Pressable, View } from "react-native"
@@ -16,6 +16,8 @@ interface FavouriteTabsProps {
 
 const FavouriteTabs = memo(
     ({ activeTab, onChange }: FavouriteTabsProps) => {
+        const { COLORS } = useAppTheme()
+
         const isRestaurant = activeTab === "restaurants"
         
         const progress = useSharedValue(isRestaurant ? 0 : 1)

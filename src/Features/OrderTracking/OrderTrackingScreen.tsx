@@ -6,16 +6,16 @@ import ClipboardFilledIcon from '@/assets/icon/ClipboardFilledIcon.svg'
 import DeliveryIcon from '@/assets/icon/DeliveryIcon.svg'
 import HomeIcon from '@/assets/icon/HomeIcon.svg'
 import ShareIcon from '@/assets/icon/ShareIcon.svg'
-import { COLORS } from '@/constant/colors'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from 'expo-image'
 import { router } from "expo-router"
 import { useCallback, useState } from 'react'
 import { ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native"
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import OrderPriceRow from '../Cart/Components/OrderPriceRow'
+import { useAppTheme } from '../hook/use-app-theme'
 import OrderTimeline, { OrderStep } from './Components/OrderTimeline'
 
 const orderSteps: OrderStep[] = [
@@ -46,8 +46,9 @@ const orderSteps: OrderStep[] = [
 ]
 
 export default function OrderTrackingScreen() {
+    const { COLORS } = useAppTheme()
+    
     const isOnline = true
-    const insets = useSafeAreaInsets()
     const [isExpanded, setIsExpanded] = useState(false)
 
     const progress = useSharedValue(0)

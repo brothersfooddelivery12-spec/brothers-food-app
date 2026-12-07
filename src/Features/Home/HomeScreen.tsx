@@ -11,7 +11,6 @@ import FloatingCartBar from '@/components/FloatingCartBar'
 import { LoadingDots } from '@/components/LoadingDots'
 import RestaurantCard, { Restaurants } from "@/components/RestaurantCard"
 import VegNonVegToggle, { FoodType } from '@/components/VegNonVegToggle'
-import { COLORS } from '@/constant/colors'
 import { offers } from "@/constant/OffersCardData"
 import BannerCarousel from "@/Features/Home/components/BannerCarousel"
 import FoodCard, { MenuItem } from "@/Features/Home/components/FoodCard"
@@ -37,6 +36,7 @@ import { useFavouriteStore } from '../../Stores/favourite-store'
 import { useLocationStore } from '../../Stores/locationStore'
 import { useCartStore } from '../../Stores/useCartStore'
 import { useToast } from '../hook/ToastContext'
+import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from '../hook/usePreventDoublePress'
 
 const DEFAULT_BOTTOM_PADDING = verticalScale(88)
@@ -47,6 +47,7 @@ export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(r
 export type LocationPermissionState = "checking" | "granted" | "denied" | "services-disabled"
 
 export default function HomeScreen() {
+    const { COLORS } = useAppTheme()
     const { height: screenHeight } = useWindowDimensions()
     const preventDoublePress = usePreventDoublePress()
     const {showToast} = useToast()
