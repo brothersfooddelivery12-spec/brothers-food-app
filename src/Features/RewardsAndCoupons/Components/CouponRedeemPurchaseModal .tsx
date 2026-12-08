@@ -32,7 +32,7 @@ const CouponRedeemPurchaseModal = memo(({
     onCancel,
     onSuccess
 }: CouponRedeemPurchaseModalProps) => {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
 
     const { showToast } = useToast()
     const insets = useSafeAreaInsets()
@@ -1249,14 +1249,14 @@ const CouponRedeemPurchaseModal = memo(({
                             >
                                 {isProcessing ? (
                                     <LottieView
-                                        source={require(
-                                            "../../../../assets/animations/Loading.json"
-                                        )}
+                                        source={
+                                            isDark ? require("@/assets/animations/Loading3.json") : require("@/assets/animations/Loading.json")
+                                        }
                                         autoPlay
                                         loop
                                         style={{
-                                            width: moderateScale(52),
-                                            height: moderateScale(52)
+                                            width: isDark ? moderateScale(32) : moderateScale(52),
+                                            height: isDark ? moderateScale(32) : moderateScale(52)
                                         }}
                                     />
                                 ) : (

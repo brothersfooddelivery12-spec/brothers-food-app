@@ -175,7 +175,7 @@ const RestaurantCartCard = memo(
 
         const [imageError, setImageError] = useState(false)
     
-        const DefaultRestaurantLogo = require("../../../../assets/images/Default_Restaurant_Logo.png")
+        const DefaultRestaurantLogo = require("@/assets/images/Default_Restaurant_Logo.png")
         
         useEffect(() => {
             setImageError(false)

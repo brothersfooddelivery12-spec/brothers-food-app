@@ -116,7 +116,7 @@ const SimialrRestaurants = [
 ]
 
 export default function RestaurantDetailsScreen() {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const { restaurantId } = useLocalSearchParams<{restaurantId: string}>()
     const preventDoublePress = usePreventDoublePress()
     const {showToast} = useToast()
@@ -308,8 +308,8 @@ export default function RestaurantDetailsScreen() {
     const [coverImageError, setCoverImageError] = useState(false)
     const [logoImageError, setLogoImageError] = useState(false)
 
-    const DefaultRestaurantCoverImage = require("../../../assets/images/Default_Restaurant_Cover_Image.png")
-    const DefaultRestaurantLogo = require("../../../assets/images/Default_Restaurant_Logo.png")
+    const DefaultRestaurantCoverImage = require("@/assets/images/Default_Restaurant_Cover_Image.png")
+    const DefaultRestaurantLogo = require("@/assets/images/Default_Restaurant_Logo.png")
 
     useEffect(() => {
         setCoverImageError(false)
@@ -535,7 +535,9 @@ export default function RestaurantDetailsScreen() {
             {loadingRestaurant ? (
                 <View className="flex-1 items-center justify-center">
                     <LottieView
-                        source={require("../../../assets/animations/Food_Loading2.json")}
+                        source={
+                            isDark ? require("@/assets/animations/Food_Loading.json") : require("@/assets/animations/Food_Loading2.json")
+                        }
                         autoPlay
                         loop
                         style={{

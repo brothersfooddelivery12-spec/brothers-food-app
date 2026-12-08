@@ -34,7 +34,7 @@ const NearByRestaurantsList = ({ restaurant, onPress}: RestaurantListCardProps) 
 
     const [imageError, setImageError] = useState(false)
 
-    const DefaultRestaurantImage = require("../../../../assets/images/Default_Restaurant_Image.png")
+    const DefaultRestaurantImage = require("@/assets/images/Default_Restaurant_Image.png")
 
     useEffect(() => {
         setImageError(false)

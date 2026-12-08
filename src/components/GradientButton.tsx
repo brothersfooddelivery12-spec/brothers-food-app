@@ -11,7 +11,7 @@ type GradientButtonProps = {
 }
 
 export default function GradientButton({ title, onPress, loading = false }: GradientButtonProps) {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
 
     return(
         <TouchableOpacity
@@ -43,12 +43,14 @@ export default function GradientButton({ title, onPress, loading = false }: Grad
                 >
                     {loading ? (
                         <LottieView
-                            source={require("../../assets/animations/Loading.json")}
+                            source={
+                                isDark ? require("@/assets/animations/Loading3.json") : require("@/assets/animations/Loading.json")
+                            }
                             autoPlay
                             loop
                             style={{
-                                width: moderateScale(62),
-                                height: moderateScale(62)
+                                width: isDark ? moderateScale(40) : moderateScale(70),
+                                height: isDark ? moderateScale(40) : moderateScale(70)
                             }}
                         />
                     ) : (

@@ -100,7 +100,7 @@ export const getUpiAppName = (packageName: string) => {
 }
 
 export default function CheckoutScreen() {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const { restaurantId } = useLocalSearchParams<{restaurantId: string}>()
     const insets = useSafeAreaInsets()
     const preventDoublePress = usePreventDoublePress()
@@ -309,7 +309,7 @@ export default function CheckoutScreen() {
 
     const [imageError, setImageError] = useState(false)
     
-    const DefaultRestaurantLogo = require("../../../assets/images/Default_Restaurant_Logo.png")
+    const DefaultRestaurantLogo = require("@/assets/images/Default_Restaurant_Logo.png")
 
     useEffect(() => {
         setImageError(false)
@@ -386,22 +386,14 @@ export default function CheckoutScreen() {
     const gstAndTaxes = Number(cartPreview?.taxes ?? 0)
     const platformFee = selectedCart ? 5 : 0
     const packingFee = selectedCart ? 20 : 0
-    const grandTotal = Math.max(
-        itemsTotal +
-            deliveryFee +
-            gstAndTaxes -
-            couponSavings,
-        0
-    )
+    const grandTotal = Math.max(itemsTotal + deliveryFee + gstAndTaxes - couponSavings, 0)
 
     const hasUnavailableItems = useMemo(() => {
         if (!selectedCart) {
             return false
         }
 
-        return selectedCart.items.some(
-            (item) => !item.isAvailable
-        )
+        return selectedCart.items.some((item) => !item.isAvailable)
     }, [selectedCart])
 
     const canPlaceOrder =
@@ -1052,7 +1044,9 @@ export default function CheckoutScreen() {
             {isCheckoutLoading ? (
                 <View className="flex-1 items-center justify-center">
                     <LottieView
-                        source={require("../../../assets/animations/Food_Loading2.json")}
+                        source={
+                            isDark ? require("@/assets/animations/Food_Loading.json") : require("@/assets/animations/Food_Loading2.json")
+                        }
                         autoPlay
                         loop
                         style={{

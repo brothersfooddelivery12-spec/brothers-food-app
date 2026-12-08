@@ -36,7 +36,7 @@ const TRANSACTIONS_CATEGORIES = [
 ]
 
 export default function TransactionHistoryScreen(){
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const { walletId } = useLocalSearchParams<{walletId?: string}>()
     const {showToast} = useToast()
 
@@ -477,7 +477,9 @@ export default function TransactionHistoryScreen(){
             {loadingTransactions ? (
                 <View className="flex-1 items-center justify-center">
                     <LottieView
-                        source={require("../../../assets/animations/Food_Loading2.json")}
+                        source={
+                            isDark ? require("@/assets/animations/Food_Loading.json") : require("@/assets/animations/Food_Loading2.json")
+                        }
                         autoPlay
                         loop
                         style={{

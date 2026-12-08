@@ -390,7 +390,9 @@ export default function DeliveryInstructionScreen(){
             {isLoadingAddresses ? (
                 <View className="flex-1 items-center justify-center">
                     <LottieView
-                        source={require("@/assets/animations/Food_Loading2.json")}
+                        source={
+                            isDark ? require("@/assets/animations/Food_Loading.json") : require("@/assets/animations/Food_Loading2.json")
+                        }
                         autoPlay
                         loop
                         style={{
@@ -732,13 +734,15 @@ export default function DeliveryInstructionScreen(){
                         >
                             {isSavingInstructions ? (
                                 <LottieView
-                                    source={require("@/assets/animations/Loading.json")}
+                                    source={
+                                        isDark ? require("@/assets/animations/Loading.json") : require("@/assets/animations/Loading.json")
+                                    }
                                     autoPlay
                                     loop
                                     style={{
                                         transform: [
                                             {
-                                                scale: 2.75
+                                                scale: isDark ? 1.75 : 2.75
                                             }
                                         ],
                                         width: moderateScale(15),

@@ -19,7 +19,7 @@ import { CashfreePaymentError, useCashfreeUpi } from '../hook/useCashfreeUpi'
 
 export default function RewardPointsPurchaseScreen(){
     const {showToast} = useToast()
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const { width } = useWindowDimensions()
 
     const horizontalPadding = scale(14)
@@ -563,7 +563,9 @@ export default function RewardPointsPurchaseScreen(){
             {rewardConfigLoading ? (
                 <View className="flex-1 items-center justify-center">
                     <LottieView
-                        source={require("../../../assets/animations/Food_Loading2.json")}
+                        source={
+                            isDark ? require("@/assets/animations/Food_Loading.json") : require("@/assets/animations/Food_Loading2.json")
+                        }
                         autoPlay
                         loop
                         style={{

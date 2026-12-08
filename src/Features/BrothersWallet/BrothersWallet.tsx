@@ -355,7 +355,7 @@ export default function BrothersWalletScreen(){
             </View>
 
             <FlatList
-                data={filteredTransactions}
+                data={transactions}
                 renderItem={renderTransaction}
                 keyExtractor={item => item.id}
                 nestedScrollEnabled
@@ -376,14 +376,14 @@ export default function BrothersWalletScreen(){
                             }}
                         >
                             <LottieView
-                                source={require(
-                                    "../../../assets/animations/Loading3.json"
-                                )}
+                                source={
+                                    isDark ? require("@/assets/animations/Loading.json") : require("@/assets/animations/Loading3.json")
+                                }
                                 autoPlay
                                 loop
                                 style={{
-                                    width: moderateScale(50),
-                                    height: moderateScale(50)
+                                    width: isDark ? moderateScale(80) : moderateScale(50),
+                                    height: isDark ? moderateScale(80) :moderateScale(50)
                                 }}
                             />
                         </View>
@@ -473,7 +473,9 @@ export default function BrothersWalletScreen(){
                                 >
                                     {loading ? (
                                         <LottieView
-                                            source={require("../../../assets/animations/Loading2.json")}
+                                            source={
+                                                isDark ? require("@/assets/animations/Loading4.json") : require("@/assets/animations/Loading2.json")
+                                            }
                                             autoPlay
                                             loop
                                             style={{

@@ -47,7 +47,7 @@ export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(r
 export type LocationPermissionState = "checking" | "granted" | "denied" | "services-disabled"
 
 export default function HomeScreen() {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const { height: screenHeight } = useWindowDimensions()
     const preventDoublePress = usePreventDoublePress()
     const {showToast} = useToast()
@@ -1016,12 +1016,14 @@ export default function HomeScreen() {
             >
                 {locationLoading ? (
                     <LottieView
-                        source={require("../../../assets/animations/Loading.json")}
+                        source={
+                            isDark ? require("@/assets/animations/Loading3.json") : require("@/assets/animations/Loading.json")
+                        }
                         autoPlay
                         loop
                         style={{
-                            width: moderateScale(52),
-                            height: moderateScale(52)
+                            width: isDark ? moderateScale(32) : moderateScale(2),
+                            height: isDark ? moderateScale(32) : moderateScale(62)
                         }}
                     />
                 ) : (
@@ -1081,9 +1083,9 @@ export default function HomeScreen() {
             {!hasHydrated ? (
                 <View className="flex-1 items-center justify-center">
                     <LottieView
-                        source={require(
-                            "../../../assets/animations/Food_Loading2.json"
-                        )}
+                        source={
+                            isDark ? require("@/assets/animations/Food_Loading.json") : require("@/assets/animations/Food_Loading2.json")
+                        }
                         autoPlay
                         loop
                         style={{
@@ -1293,12 +1295,14 @@ export default function HomeScreen() {
                                         >
                                             {locationLoading ? (
                                                 <LottieView
-                                                    source={require("../../../assets/animations/Loading.json")}
+                                                    source={
+                                                        isDark ? require("@/assets/animations/Loading3.json") : require("@/assets/animations/Loading.json")
+                                                    }
                                                     autoPlay
                                                     loop
                                                     style={{
-                                                        width: moderateScale(52),
-                                                        height: moderateScale(52)
+                                                        width: isDark ? moderateScale(32) : moderateScale(52),
+                                                        height: isDark ? moderateScale(32) : moderateScale(52)
                                                     }}
                                                 />
                                             ) : (
@@ -1746,9 +1750,9 @@ export default function HomeScreen() {
                             }}
                         >
                             <LottieView
-                                source={require(
-                                    "../../../assets/animations/Food_Loading2.json"
-                                )}
+                                source={
+                                    isDark ? require("@/assets/animations/Food_Loading.json") : require("@/assets/animations/Food_Loading2.json")
+                                }
                                 autoPlay
                                 loop
                                 style={{

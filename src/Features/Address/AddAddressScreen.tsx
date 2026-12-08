@@ -35,7 +35,7 @@ const DEFAULT_LONGITUDE = 73.0823
 
 export default function AddAddressScreen(){
     const { showToast } = useToast()
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
 
     const { addressId } = useLocalSearchParams<{addressId?: string}>()
     const isEditMode = Boolean(addressId)
@@ -352,7 +352,9 @@ export default function AddAddressScreen(){
             {initialLoading ? (
                 <View className="flex-1 items-center justify-center">
                     <LottieView
-                        source={require("../../../assets/animations/Food_Loading2.json")}
+                        source={
+                            isDark ? require("@/assets/animations/Food_Loading.json") : require("@/assets/animations/Food_Loading2.json")
+                        }
                         autoPlay
                         loop
                         style={{

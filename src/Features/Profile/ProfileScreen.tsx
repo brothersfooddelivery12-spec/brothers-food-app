@@ -664,7 +664,9 @@ export default function ProfileScreen() {
 
                                     {loading ? (
                                         <LottieView
-                                            source={require("@/assets/animations/Loading4.json")}
+                                            source={
+                                                isDark ? require("@/assets/animations/Loading2.json") : require("@/assets/animations/Loading4.json")
+                                            }
                                             autoPlay
                                             loop
                                             style={{
@@ -1069,7 +1071,9 @@ export default function ProfileScreen() {
 
                                 {loadingRewards ? (
                                         <LottieView
-                                            source={require("@/assets/animations/Loading4.json")}
+                                            source={
+                                                isDark ? require("@/assets/animations/Loading2.json") : require("@/assets/animations/Loading4.json")
+                                            }
                                             autoPlay
                                             loop
                                             style={{

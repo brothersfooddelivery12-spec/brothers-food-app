@@ -27,7 +27,7 @@ const SEARCH_BAR_HEIGHT = verticalScale(46)
 const PAGE_SIZE = 10
 
 export default function OrdersScreen() {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const insets = useSafeAreaInsets()
     const {showToast} = useToast()
     const preventDoublePress = usePreventDoublePress()
@@ -741,9 +741,9 @@ export default function OrdersScreen() {
                                 style={{ minHeight: loaderHeight }}
                             >
                                 <LottieView
-                                    source={require(
-                                        "../../../assets/animations/Food_Loading2.json"
-                                    )}
+                                    source={
+                                        isDark ? require("@/assets/animations/Food_Loading.json") : require("@/assets/animations/Food_Loading2.json")
+                                    }
                                     autoPlay
                                     loop
                                     style={{
@@ -762,14 +762,14 @@ export default function OrdersScreen() {
                             style={{ paddingTop: verticalScale(16) }}
                         >
                             <LottieView
-                                source={require(
-                                    "../../../assets/animations/Loading3.json"
-                                )}
+                                source={
+                                    isDark ? require("@/assets/animations/Loading.json") : require("@/assets/animations/Loading3.json")
+                                }
                                 autoPlay
                                 loop
                                 style={{
-                                    width: moderateScale(45),
-                                    height: moderateScale(45)
+                                    width: isDark ? moderateScale(75) : moderateScale(45),
+                                    height: isDark ? moderateScale(75) :moderateScale(45)
                                 }}
                             />
                         </View>

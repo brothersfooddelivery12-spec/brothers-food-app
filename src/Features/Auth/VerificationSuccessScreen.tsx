@@ -21,7 +21,7 @@ import { useToast } from '../hook/ToastContext'
 import { useAppTheme } from '../hook/use-app-theme'
 
 export default function VerificationSuccessScreen() {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const {showToast} = useToast()
     const [fullName, setFullName] = useState("")
     const [nameError, setNameError] = useState(false)
@@ -455,7 +455,7 @@ export default function VerificationSuccessScreen() {
                                 {
                                     width: THUMB_SIZE,
                                     height: THUMB_SIZE,
-                                    backgroundColor: COLORS.accentLightColor
+                                    backgroundColor: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.75) : COLORS.accentLightColor
                                 },
                                 animatedThumbStyle
                             ]}

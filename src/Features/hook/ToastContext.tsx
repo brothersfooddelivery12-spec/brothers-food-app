@@ -18,7 +18,7 @@ const ToastContext = createContext<ToastContextType | null>(null)
 
 export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
   const insets = useSafeAreaInsets()
-  const { COLORS } = useAppTheme()
+  const { COLORS, isDark } = useAppTheme()
 
   const [visible, setVisible] = useState(false)
   const [message, setMessage] = useState("")
@@ -99,7 +99,7 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
                 <SuccessIcon
                     width={moderateScale(22)}
                     height={moderateScale(22)}
-                    color={COLORS.accentLightColor}
+                    color={isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.85) : COLORS.accentLightColor}
                 />
             ) : mode === "warning" ? (
                 <ErrorIcon

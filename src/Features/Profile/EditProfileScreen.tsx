@@ -951,17 +951,19 @@ export default function EditProfileScreen(){
                 </View>
             </Modal>
 
-            <CalendarPicker
-                visible={dobPickerVisible}
-                title="Select Date of Birth"
-                selectedDate={getDobPickerValue()}
-                futureDisable
-                action="Select"
-                onConfirm={handleDobConfirm}
-                onClose={() => {
-                    setDobPickerVisible(false)
-                }}
-            />
+            {dobPickerVisible && (
+                <CalendarPicker
+                    visible={dobPickerVisible}
+                    title="Select Date of Birth"
+                    selectedDate={getDobPickerValue()}
+                    futureDisable
+                    action="Select"
+                    onConfirm={handleDobConfirm}
+                    onClose={() => {
+                        setDobPickerVisible(false)
+                    }}
+                />
+            )}
         </SafeAreaView>
     )
 }

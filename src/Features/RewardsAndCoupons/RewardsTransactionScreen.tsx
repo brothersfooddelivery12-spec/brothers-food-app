@@ -39,7 +39,7 @@ const REWARD_TRANSACTION_CATEGORIES = [
 ]
 
 export default function RewardTransactionHistoryScreen() {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const { showToast } = useToast()
     const LIMIT = 20
     const [selectedCategory, setSelectedCategory] = useState("1")
@@ -847,16 +847,16 @@ export default function RewardTransactionHistoryScreen() {
                 }
                 ListFooterComponent={
                     loadingMore ? (
-                        <View className="items-center py-4">
+                        <View className="items-center">
                             <LottieView
-                                source={require(
-                                    "../../../assets/animations/Loading3.json"
-                                )}
+                                source={
+                                    isDark ? require("@/assets/animations/Loading.json") : require("@/assets/animations/Loading3.json")
+                                }
                                 autoPlay
                                 loop
                                 style={{
-                                    width: moderateScale(45),
-                                    height: moderateScale(45)
+                                    width: isDark ? moderateScale(75) : moderateScale(45),
+                                    height: isDark ? moderateScale(75) :moderateScale(45)
                                 }}
                             />
                         </View>
@@ -878,14 +878,14 @@ export default function RewardTransactionHistoryScreen() {
                     }}
                 >
                     <LottieView
-                        source={require(
-                            "../../../assets/animations/Loading3.json"
-                        )}
+                        source={
+                            isDark ? require("@/assets/animations/Loading.json") : require("@/assets/animations/Loading3.json")
+                        }
                         autoPlay
                         loop
                         style={{
-                            width: moderateScale(50),
-                            height: moderateScale(50)
+                            width: isDark ? moderateScale(80) : moderateScale(50),
+                            height: isDark ? moderateScale(80) :moderateScale(50)
                         }}
                     />
                 </View>

@@ -166,7 +166,7 @@ const PastOrdersCard = ({
 
     const [imageError, setImageError] = useState(false)
     
-    const DefaultRestaurantImage = require("../../../../assets/images/Default_Restaurant_Logo.png")
+    const DefaultRestaurantImage = require("@/assets/images/Default_Restaurant_Logo.png")
     
     useEffect(() => {
         setImageError(false)

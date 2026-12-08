@@ -28,7 +28,7 @@ const FavFoodCard = ({ item, isFavourite, onPress, onAddPress, onFavouritePress 
         
     const [imageError, setImageError] = useState(false)
     
-    const DefaultFoodImage = require("../../../../assets/images/Default_Food_Image.png")
+    const DefaultFoodImage = require("@/assets/images/Default_Food_Image.png")
     
     useEffect(() => {
         setImageError(false)

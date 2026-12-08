@@ -18,7 +18,7 @@ interface GridImageProps {
     borderRadius: number
 }
 
-const DefaultFoodImage = require("../../../../assets/images/Default_Gallery_Image.png")
+const DefaultFoodImage = require("@/assets/images/Default_Gallery_Image.png")
 
 const GridImage = ({
     uri,

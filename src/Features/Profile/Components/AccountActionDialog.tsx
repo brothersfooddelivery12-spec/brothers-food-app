@@ -36,7 +36,7 @@ export default function AccountActionDialog({
     onCancel,
     onConfirm
 }: AccountActionDialogProps) {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const insets = useSafeAreaInsets()
 
     const isLogout = type === "logout"
@@ -237,12 +237,14 @@ export default function AccountActionDialog({
                         >
                             {loading ? (
                                 <LottieView
-                                    source={require("../../../../assets/animations/Loading.json")}
+                                    source={
+                                        isDark ? require("@/assets/animations/Loading3.json") : require("@/assets/animations/Loading.json")
+                                    }
                                     autoPlay
                                     loop
                                     style={{
-                                        width: moderateScale(62),
-                                        height: moderateScale(62)
+                                        width: isDark ? moderateScale(32) : moderateScale(62),
+                                        height: isDark ? moderateScale(32) : moderateScale(62)
                                     }}
                                 />
                             ) : (

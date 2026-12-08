@@ -57,7 +57,7 @@ export const ADDRESS_CATEGORIES = [
 // ]
 
 export default function SavedAddressScreen(){
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const preventDoublePress = usePreventDoublePress()
     const { showToast } = useToast()
     const hasFetchedAddresses = useRef(false)
@@ -466,7 +466,9 @@ export default function SavedAddressScreen(){
             {loading ? (
                 <View className="flex-1 items-center justify-center">
                     <LottieView
-                        source={require("../../../assets/animations/Food_Loading2.json")}
+                        source={
+                            isDark ? require("@/assets/animations/Food_Loading.json") : require("@/assets/animations/Food_Loading2.json")
+                        }
                         autoPlay
                         loop
                         style={{
@@ -586,7 +588,7 @@ export default function SavedAddressScreen(){
                                                     className="font-bold"
                                                     style={{
                                                         fontSize: moderateScale(10),
-                                                        color: COLORS.primaryColor
+                                                        color: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.85) : COLORS.primaryColor
                                                     }}
                                                 >
                                                     Default
@@ -609,7 +611,7 @@ export default function SavedAddressScreen(){
                                                             <Icon
                                                                 width={moderateScale(21)}
                                                                 height={moderateScale(21)}
-                                                                color={COLORS.primaryColor}
+                                                                color={isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.85) : COLORS.primaryColor}
                                                                 strokeWidth={1.8}
                                                             />
                                                         )
@@ -663,12 +665,17 @@ export default function SavedAddressScreen(){
                                                 }}
                                             >
                                                 <View className="flex-row items-center gap-2">
-                                                    <InformationCircleIcon width={moderateScale(18)} height={moderateScale(18)} color={COLORS.accentLightColor} strokeWidth={1.5} />
+                                                    <InformationCircleIcon
+                                                        width={moderateScale(18)}
+                                                        height={moderateScale(18)}
+                                                        color={isDark ? COLORS.primaryBackgroundColor : COLORS.accentLightColor}
+                                                        strokeWidth={1.5}
+                                                    />
         
                                                     <Text
                                                         className="font-medium uppercase"
                                                         style={{
-                                                            color: COLORS.accentLightColor,
+                                                            color: isDark ? COLORS.primaryBackgroundColor : COLORS.accentLightColor,
                                                             fontSize: moderateScale(10),
                                                             letterSpacing: 0.5
                                                         }}
@@ -703,13 +710,18 @@ export default function SavedAddressScreen(){
                                                         paddingVertical: verticalScale(8)
                                                     }}
                                                 >
-                                                    <SendIcon width={moderateScale(18)} height={moderateScale(18)} color={COLORS.primaryColor} strokeWidth={1.8} />
+                                                    <SendIcon
+                                                        width={moderateScale(18)}
+                                                        height={moderateScale(18)}
+                                                        color={isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.85) : COLORS.primaryColor}
+                                                        strokeWidth={1.8}
+                                                    />
         
                                                     <Text
                                                         className='font-semibold'
                                                         style={{
                                                             fontSize: moderateScale(12),
-                                                            color: COLORS.primaryColor
+                                                            color: isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.85) : COLORS.primaryColor
                                                         }}
                                                     >
                                                         Navigate

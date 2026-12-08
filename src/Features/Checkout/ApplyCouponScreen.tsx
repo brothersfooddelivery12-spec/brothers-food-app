@@ -42,7 +42,7 @@ const COUPONS_CATEGORIES = [
 ]
 
 export default function ApplyCouponScreen(){
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const {showToast} = useToast()
     const [couponCode, setCouponCode] = useState("")
     const [couponError, setCouponError] = useState("")
@@ -275,7 +275,9 @@ export default function ApplyCouponScreen(){
             {loadingAvailableCoupons ? (
                 <View className="flex-1 items-center justify-center">
                     <LottieView
-                        source={require("../../../assets/animations/Food_Loading2.json")}
+                        source={
+                            isDark ? require("@/assets/animations/Food_Loading.json") : require("@/assets/animations/Food_Loading2.json")
+                        }
                         autoPlay
                         loop
                         style={{

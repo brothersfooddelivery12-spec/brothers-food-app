@@ -51,7 +51,7 @@ type OrderStatusProps = {
 }
 
 export default function OrderStatus({ status }: OrderStatusProps) {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
 
     const activeStep = Math.min(Math.max(getActiveStep(status), 0), STEPS.length - 1)
 
@@ -135,7 +135,7 @@ export default function OrderStatus({ status }: OrderStatusProps) {
                         indicatorStyle
                     ]}
                 >
-                    <DeliveryIcon width={moderateScale(17)} height={moderateScale(17)} color={COLORS.primaryColor} />
+                    <DeliveryIcon width={moderateScale(17)} height={moderateScale(17)} color={isDark ? COLORS.primaryBackgroundColor : COLORS.primaryColor} />
                 </Animated.View>
             </View>
 

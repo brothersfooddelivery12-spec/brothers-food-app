@@ -199,7 +199,7 @@ const ActiveOrderCard = ({
 
     const [imageError, setImageError] = useState(false)
         
-    const DefaultRestaurantImage = require("../../../../assets/images/Default_Restaurant_Logo.png")
+    const DefaultRestaurantImage = require("@/assets/images/Default_Restaurant_Logo.png")
     
     useEffect(() => {
         setImageError(false)
@@ -287,7 +287,7 @@ const ActiveOrderCard = ({
                         <StatusIcon
                             width={moderateScale(15)}
                             height={moderateScale(15)}
-                            color={isCancelled ? COLORS.dangerTextColor : isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.75) : COLORS.primaryColor}
+                            color={isCancelled ? COLORS.dangerTextColor : isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.85) : COLORS.primaryColor}
                             strokeWidth={1.5}
                         />
 
@@ -295,7 +295,7 @@ const ActiveOrderCard = ({
                             className="font-medium"
                             style={{
                                 fontSize: moderateScale(10),
-                                color: isCancelled ? COLORS.dangerTextColor : isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.75) : COLORS.primaryColor }}
+                                color: isCancelled ? COLORS.dangerTextColor : isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.85) : COLORS.primaryColor }}
                         >
                             {statusLabel}
                         </Text>

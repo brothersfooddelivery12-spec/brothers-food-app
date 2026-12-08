@@ -31,7 +31,7 @@ const SimilarRestaurantCard = ({
 
     const [imageError, setImageError] = useState(false)
 
-    const DefaultRestaurantImage = require("../../../../assets/images/Default_Restaurant_Cover_Image.png")
+    const DefaultRestaurantImage = require("@/assets/images/Default_Restaurant_Cover_Image.png")
 
     useEffect(() => {
         setImageError(false)

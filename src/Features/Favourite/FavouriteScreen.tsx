@@ -26,7 +26,7 @@ const TITLE_HEIGHT = verticalScale(48)
 const SEARCH_BAR_HEIGHT = verticalScale(46) 
 
 export default function FavouritesScreen() {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions()
     const insets = useSafeAreaInsets()
     const preventDoublePress = usePreventDoublePress()
@@ -786,9 +786,9 @@ export default function FavouritesScreen() {
                                 style={{ height: loaderHeight }}
                             >
                                 <LottieView
-                                    source={require(
-                                        "../../../assets/animations/Food_Loading2.json"
-                                    )}
+                                    source={
+                                        isDark ? require("@/assets/animations/Food_Loading.json") : require("@/assets/animations/Food_Loading2.json")
+                                    }
                                     autoPlay
                                     loop
                                     style={{

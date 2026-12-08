@@ -678,7 +678,9 @@ export default function RewardsAndCouponsScreen(){
                                 >
                                     {loadingRewards ? (
                                         <LottieView
-                                            source={require("../../../assets/animations/Loading2.json")}
+                                            source={
+                                                isDark ? require("@/assets/animations/Loading4.json") : require("@/assets/animations/Loading2.json")
+                                            }
                                             autoPlay
                                             loop
                                             style={{
@@ -883,14 +885,14 @@ export default function RewardsAndCouponsScreen(){
                                             style={{ height: verticalScale(150) }}
                                         >
                                             <LottieView
-                                                source={require(
-                                                    "../../../assets/animations/Loading3.json"
-                                                )}
+                                                source={
+                                                    isDark ? require("@/assets/animations/Loading.json") : require("@/assets/animations/Loading3.json")
+                                                }
                                                 autoPlay
                                                 loop
                                                 style={{
-                                                    width: moderateScale(50),
-                                                    height: moderateScale(50)
+                                                    width: isDark ? moderateScale(80) : moderateScale(50),
+                                                    height: isDark ? moderateScale(80) :moderateScale(50)
                                                 }}
                                             />
                                         </View>
@@ -1038,14 +1040,14 @@ export default function RewardsAndCouponsScreen(){
                                             style={{ height: verticalScale(150) }}
                                         >
                                             <LottieView
-                                                source={require(
-                                                    "../../../assets/animations/Loading3.json"
-                                                )}
+                                                source={
+                                                    isDark ? require("@/assets/animations/Loading.json") : require("@/assets/animations/Loading3.json")
+                                                }
                                                 autoPlay
                                                 loop
                                                 style={{
-                                                    width: moderateScale(50),
-                                                    height: moderateScale(50)
+                                                    width: isDark ? moderateScale(80) : moderateScale(50),
+                                                    height: isDark ? moderateScale(80) :moderateScale(50)
                                                 }}
                                             />
                                         </View>
@@ -1404,14 +1406,14 @@ export default function RewardsAndCouponsScreen(){
                                         style={{ height: verticalScale(150) }}
                                     >
                                         <LottieView
-                                            source={require(
-                                                "../../../assets/animations/Loading3.json"
-                                            )}
+                                            source={
+                                                isDark ? require("@/assets/animations/Loading.json") : require("@/assets/animations/Loading3.json")
+                                            }
                                             autoPlay
                                             loop
                                             style={{
-                                                width: moderateScale(50),
-                                                height: moderateScale(50)
+                                                width: isDark ? moderateScale(80) : moderateScale(50),
+                                                height: isDark ? moderateScale(80) :moderateScale(50)
                                             }}
                                         />
                                     </View>

@@ -119,7 +119,7 @@ export const FREQUENTLY_ADDED_TOGETHER: MenuItem[] = [
 ]
 
 export default function CartScreen() {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const insets = useSafeAreaInsets()
     const preventDoublePress = usePreventDoublePress()
     const {showToast} = useToast()
@@ -575,7 +575,9 @@ export default function CartScreen() {
             ) : loadingAddresses ? (
                 <View className="flex-1 items-center justify-center">
                     <LottieView
-                        source={require("../../../assets/animations/Food_Loading2.json")}
+                        source={
+                            isDark ? require("@/assets/animations/Food_Loading.json") : require("@/assets/animations/Food_Loading2.json")
+                        }
                         autoPlay
                         loop
                         style={{
@@ -603,7 +605,7 @@ export default function CartScreen() {
                                         marginBottom: verticalScale(8)
                                     }}
                                 >
-                                    <InfoIcon width={moderateScale(28)} height={moderateScale(28)} />
+                                    <InfoIcon width={moderateScale(28)} height={moderateScale(28)} color={isDark ? COLORS.primaryColor : COLORS.primaryColor} />
 
                                     <View className="flex-1 gap-1 items-start">
                                         <Text
