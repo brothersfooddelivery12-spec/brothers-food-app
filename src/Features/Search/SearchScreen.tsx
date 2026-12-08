@@ -5,7 +5,7 @@ import { RESTAURANTS } from '@/constant/RESTAURANTS'
 import { recommendedItems } from "@/constant/RecommendedData"
 import { restaurants } from "@/constant/RestaurantData"
 import { hexToRgba } from '@/utils/hexToRgba'
-import { router } from "expo-router"
+import { router, useFocusEffect } from "expo-router"
 import { useCallback, useEffect, useState } from "react"
 import { FlatList, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native"
 import Animated, { Extrapolation, interpolate, scrollTo, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated"
@@ -21,10 +21,7 @@ const SEARCH_CATEGORIES = [
     "All",
     "Restaurants",
     "Food",
-    "Offers",
-    "Chinese",
-    "South Indian",
-    "Desserts",
+    "Offers"
 ]
 
 const TRENDING_ITEMS = [
@@ -190,6 +187,12 @@ export default function SearchScreen() {
             Extrapolation.CLAMP
         ),
     }))
+
+    useFocusEffect(
+        useCallback(() => {
+            setSelectedCategory("All")
+        }, [])
+    )
 
     return (
         <SafeAreaView
