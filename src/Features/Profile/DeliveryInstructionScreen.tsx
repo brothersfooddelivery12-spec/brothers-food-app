@@ -337,7 +337,7 @@ export default function DeliveryInstructionScreen(){
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View
@@ -735,7 +735,7 @@ export default function DeliveryInstructionScreen(){
                             {isSavingInstructions ? (
                                 <LottieView
                                     source={
-                                        isDark ? require("@/assets/animations/Loading.json") : require("@/assets/animations/Loading.json")
+                                        isDark ? require("@/assets/animations/Loading3.json") : require("@/assets/animations/Loading.json")
                                     }
                                     autoPlay
                                     loop

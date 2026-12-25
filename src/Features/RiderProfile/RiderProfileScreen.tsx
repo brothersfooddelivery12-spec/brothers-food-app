@@ -29,7 +29,7 @@ import DeliveryReviewCard from './Components/DeliveryReviewCard'
 const languages = ["Hindi", "English", "Gujarati"]
 
 export default function RiderProfileScreen() {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const { width: SCREEN_WIDTH } = useWindowDimensions()
     const horizontalPadding = scale(42)
     const gap = scale(12)
@@ -57,7 +57,7 @@ export default function RiderProfileScreen() {
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View

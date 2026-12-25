@@ -25,7 +25,7 @@ import { useAppTheme } from '../hook/use-app-theme'
 import InvoiceItem from './Components/InvoiceItem'
 
 export default function OrderInvoiceScreen() {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
 
     return(
         <SafeAreaView
@@ -35,7 +35,7 @@ export default function OrderInvoiceScreen() {
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View

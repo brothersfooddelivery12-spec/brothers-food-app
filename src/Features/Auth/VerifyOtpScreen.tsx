@@ -166,6 +166,8 @@ export default function VerifyOtpScreen() {
         } catch (error: any) {
             console.error("Verify OTP error:", error?.message || error)
 
+            showToast(error?.message || "Invalid OTP. Please try again.", "warning")
+
             setOtpError(error?.message || "Invalid OTP. Please try again.")
         } finally {
             setLoading(false)

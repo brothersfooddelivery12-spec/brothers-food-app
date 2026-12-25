@@ -19,7 +19,7 @@ import { usePreventDoublePress } from '../hook/usePreventDoublePress'
 import { LocationPermissionState, sleep } from './HomeScreen'
 
 export default function SelectLocationScreen(){
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const preventDoublePress = usePreventDoublePress()
     const {showToast} = useToast()
 
@@ -166,7 +166,7 @@ export default function SelectLocationScreen(){
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View

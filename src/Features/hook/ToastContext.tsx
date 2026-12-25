@@ -105,13 +105,13 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
                 <ErrorIcon
                     width={moderateScale(22)}
                     height={moderateScale(22)}
-                    color={hexToRgba(COLORS.primaryBackgroundColor, 0.85)}
+                    color={isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.85) : COLORS.accentLightColor}
                 />
             ) : (
                 <InfoIcon
                     width={moderateScale(22)}
                     height={moderateScale(22)}
-                    color={COLORS.accentLightColor}
+                    color={isDark ? hexToRgba(COLORS.primaryBackgroundColor, 0.85) : COLORS.accentLightColor}
                 />
             )}
 

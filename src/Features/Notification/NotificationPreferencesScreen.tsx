@@ -13,7 +13,7 @@ import NotificationPreferenceCard, { NotificationPreference } from './Components
 import NotificationScheduleCard from './Components/NotificationScheduleCard'
 
 export default function NotificationPreferencesScreen(){
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
 
     const [doNotDisturb, setDoNotDisturb] = useState(false)
     const [startTime, setStartTime] = useState(new Date(2026, 0, 1, 22, 0))
@@ -247,7 +247,7 @@ export default function NotificationPreferencesScreen(){
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View

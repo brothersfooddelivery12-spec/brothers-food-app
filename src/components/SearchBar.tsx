@@ -96,7 +96,7 @@ const SearchBar = forwardRef<TextInput, SearchBarProps>(
                             borderWidth: moderateScale(0.5),
                             borderRadius: moderateScale(22),
                             paddingHorizontal: scale(13),
-                            height: verticalScale(46),
+                            height: verticalScale(44),
                             opacity: disabled ? 0.6 : 1
                         },
 

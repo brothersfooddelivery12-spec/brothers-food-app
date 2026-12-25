@@ -61,7 +61,7 @@ const QUICK_SUPPORT_OPTIONS = [
 ]
 
 export default function ChatSupportScreen(){
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const isOnline = true
     const [message, setMessage] = useState("")
 
@@ -92,7 +92,7 @@ export default function ChatSupportScreen(){
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
         
             <View

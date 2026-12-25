@@ -156,7 +156,6 @@ export default function SavedAddressScreen(){
             }
 
             setAddresses(res.data.data ?? [])
-
         } catch (error: any) {
             console.log("Fetch addresses error:", error)
 
@@ -399,7 +398,7 @@ export default function SavedAddressScreen(){
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View
@@ -693,7 +692,7 @@ export default function SavedAddressScreen(){
                                                         marginTop: verticalScale(6)
                                                     }}
                                                 >
-                                                    “Leave at the door, ring the bell once.”
+                                                    {defaultAddress.instructions?.note || 'No delivery instructions added'}
                                                 </Text>
                                             </View>
         

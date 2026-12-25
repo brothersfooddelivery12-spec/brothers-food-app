@@ -13,7 +13,7 @@ import { useToast } from '../hook/ToastContext'
 import { useAppTheme } from '../hook/use-app-theme'
 
 export default function VerifyNewMobileNumberScreen(){
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const {showToast} = useToast()
     const { mobileNumber, purpose, mode } = useLocalSearchParams<{mobileNumber: string, purpose: "LOGIN" | "VERIFY", mode?: "add" | "change"}>()
     const otpInputRef = useRef<TextInput>(null)
@@ -157,7 +157,7 @@ export default function VerifyNewMobileNumberScreen(){
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View

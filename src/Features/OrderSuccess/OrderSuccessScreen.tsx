@@ -13,7 +13,7 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useAppTheme } from '../hook/use-app-theme'
 
 export default function OrderSuccessScreen() {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
 
     const ORDER_STATUSES = [
         {
@@ -88,7 +88,7 @@ export default function OrderSuccessScreen() {
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
         
             <ScrollView

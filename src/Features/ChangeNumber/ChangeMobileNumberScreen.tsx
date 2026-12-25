@@ -12,7 +12,7 @@ import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from '../hook/usePreventDoublePress'
 
 export default function ChangeMobileNumberScreen(){
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const preventDoublePress = usePreventDoublePress()
 
     const {mode, currentPhone} = useLocalSearchParams<{mode?: "change" | "add", currentPhone?: string}>()
@@ -58,7 +58,7 @@ export default function ChangeMobileNumberScreen(){
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View

@@ -94,7 +94,7 @@ const THUMB_RADIUS = moderateScale(9)
 const THUMB_HALF = THUMB_SIZE / 2
 
 export default function BrothersAIScreen(){
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
 
     const [search, setsearch] = useState("")
     const [debouncedSearch, setDebouncedSearch] = useState("")
@@ -179,7 +179,7 @@ export default function BrothersAIScreen(){
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
         
             <View

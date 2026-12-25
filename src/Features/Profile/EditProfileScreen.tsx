@@ -46,7 +46,7 @@ export default function EditProfileScreen(){
     const user = useAuthStore((state) => state.user)
     const updateUser = useAuthStore((state) => state.updateUser)
     const {showToast} = useToast()
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
 
     const [initialLoading, setInitialLoading] = useState(false)
     const [dateOfBirth, setDateOfBirth] = useState<string>("")
@@ -79,18 +79,6 @@ export default function EditProfileScreen(){
         setSelectedGender(user.gender ?? null)
         setDateOfBirth(user.dateOfBirth ?? "")
     }, [user])
-    
-    const formatMobileNumber = (text: string) => {
-        let numbersOnly = text.replace(/\D/g, "")
-
-        if (numbersOnly.startsWith("91") && numbersOnly.length > 10) {
-            numbersOnly = numbersOnly.slice(2)
-        }
-
-        numbersOnly = numbersOnly.slice(0, 10)
-
-        setMobileNumber(numbersOnly)
-    }
 
     const formatDateForApi = (date: Date) => {
         const year = date.getFullYear()
@@ -214,8 +202,11 @@ export default function EditProfileScreen(){
                     phone: trimmedPhone
                 }),
 
-                ...(profileImage &&
-                    profileImage.startsWith("http") && {
+                ...(dateOfBirth && {
+                    date_of_birth: dateOfBirth
+                }),
+
+                ...(profileImage && profileImage.startsWith("http") && {
                         image_url: profileImage
                     })
             })
@@ -316,7 +307,7 @@ export default function EditProfileScreen(){
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View

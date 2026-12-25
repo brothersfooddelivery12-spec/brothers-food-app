@@ -74,7 +74,7 @@ const SORT_OPTIONS = [
 ]
 
 export default function RestaurantGalleryScreen(){
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const preventDoublePress = usePreventDoublePress()
     const [selectedCategory, setSelectedCategory] = useState("All")
     const [showSortMenu, setShowSortMenu] = useState(false)
@@ -124,7 +124,7 @@ export default function RestaurantGalleryScreen(){
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View

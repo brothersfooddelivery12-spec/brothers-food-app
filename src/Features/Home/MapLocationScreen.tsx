@@ -94,7 +94,7 @@ const buildAddressLine = (address: Location.LocationGeocodedAddress) => {
 }
 
 export default function MapLocationScreen() {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const {focusSearch} = useLocalSearchParams<{focusSearch?: string}>()
     const searchInputRef = useRef<TextInput>(null)
 
@@ -661,7 +661,7 @@ export default function MapLocationScreen() {
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View className="flex-1">

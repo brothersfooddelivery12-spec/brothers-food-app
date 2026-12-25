@@ -30,7 +30,7 @@ const AMOUNTS = [
 ]
 
 export default function AddMoneyScreen(){
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const { width } = useWindowDimensions()
     const {showToast} = useToast()
 
@@ -445,7 +445,7 @@ export default function AddMoneyScreen(){
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View

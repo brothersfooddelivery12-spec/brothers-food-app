@@ -48,7 +48,7 @@ const TITLE_HEIGHT = verticalScale(48)
 const SEARCH_BAR_HEIGHT = verticalScale(46) 
 
 export default function SearchScreen() {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const insets = useSafeAreaInsets()
     const preventDoublePress = usePreventDoublePress()
     const animatedRef = useAnimatedRef<Animated.FlatList<any>>()
@@ -202,7 +202,7 @@ export default function SearchScreen() {
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <Animated.View
@@ -210,7 +210,7 @@ export default function SearchScreen() {
                 style={[
                     {
                         top: insets.top,
-                        paddingHorizontal: moderateScale(14),
+                        paddingHorizontal: moderateScale(12),
                         zIndex: 10,
                         backgroundColor: COLORS.primaryBackgroundColor
                     },
@@ -282,7 +282,7 @@ export default function SearchScreen() {
                 keyboardDismissMode="none"
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{
-                    paddingHorizontal: scale(14),
+                    paddingHorizontal: scale(12),
                     paddingTop: titleHeight + searchBarHeight,
                     paddingBottom: verticalScale(88)
                 }}

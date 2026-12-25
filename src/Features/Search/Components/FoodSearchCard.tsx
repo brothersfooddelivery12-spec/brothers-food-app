@@ -3,6 +3,7 @@ import FavouriteIcon from "@/assets/icon/FavouriteIconOutline.svg"
 import PlusIcon from '@/assets/icon/PlusIcon.svg'
 import RatingIcon from '@/assets/icon/RatingIcon.svg'
 import TimerIcon from '@/assets/icon/TimerIcon.svg'
+import { FoodTypeIndicator } from "@/Features/Home/components/FoodCard"
 import { useAppTheme } from "@/Features/hook/use-app-theme"
 import { hexToRgba } from '@/utils/hexToRgba'
 import { Image } from "expo-image"
@@ -20,6 +21,7 @@ export interface FoodSearchCardProps {
     discount?: string
     image: string
     isFavourite?: boolean
+    isVeg?: boolean
     isActive?: boolean
 
     onPress?: () => void
@@ -36,6 +38,7 @@ const FoodSearchCard = ({
     discount,
     image,
     isFavourite = false,
+    isVeg = false,
     isActive = true,
     onPress,
     onFavouritePress,
@@ -46,7 +49,7 @@ const FoodSearchCard = ({
 
     const [imageError, setImageError] = useState(false)
     
-    const DefaultFoodImage = require("../../../../assets/images/Default_Food_Image.png")
+    const DefaultFoodImage = require("@/assets/images/Default_Food_Image.png")
     
     useEffect(() => {
         setImageError(false)
@@ -191,7 +194,7 @@ const FoodSearchCard = ({
             <View
                 className="px-3 pb-3"
                 style={{
-                    height: verticalScale(80),
+                    height: verticalScale(90),
                     paddingTop: moderateScale(2)
                 }}
             >
@@ -251,9 +254,18 @@ const FoodSearchCard = ({
                     by {restaurant}
                 </Text>
 
+                <View
+                    style={{ marginTop: verticalScale(6) }}
+                >
+                    <FoodTypeIndicator
+                        isVeg={isVeg}
+                        isInactive={isInactive}
+                    />
+                </View>
+
                 <View className="flex-row items-center mt-auto gap-1">
                     <View
-                        className="items-center mt-2 justify-center self-start"
+                        className="items-center mt-3 justify-center self-start"
                         style={{
                             paddingHorizontal: moderateScale(10),
                             paddingVertical: moderateScale(4),
@@ -275,7 +287,7 @@ const FoodSearchCard = ({
                     </View>
 
                     <View
-                        className="items-center mt-1 ml-1 justify-center rounded-full"
+                        className="items-center mt-3 ml-1 justify-center rounded-full"
                         style={{
                             width: moderateScale(24),
                             height: moderateScale(24),
@@ -293,7 +305,7 @@ const FoodSearchCard = ({
                     </View>
 
                     <Text
-                        className="font-medium mt-1"
+                        className="font-medium mt-3"
                         style={{
                             fontSize: moderateScale(12),
                             color: isInactive

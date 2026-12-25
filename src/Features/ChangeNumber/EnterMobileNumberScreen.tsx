@@ -13,7 +13,7 @@ import { useToast } from '../hook/ToastContext'
 import { useAppTheme } from '../hook/use-app-theme'
 
 export default function EnterMobileNumberScreen(){
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const [mobileNumber, setMobileNumber] = useState("")
     const [loading, setLoading] = useState(false)
     const [mobileNumberError, setMobileNumberError] = useState(false)
@@ -110,7 +110,7 @@ export default function EnterMobileNumberScreen(){
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View

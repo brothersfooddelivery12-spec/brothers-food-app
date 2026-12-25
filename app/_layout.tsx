@@ -26,9 +26,7 @@ export default function RootLayout() {
     const [showCustomSplash, setShowCustomSplash] = useState(true)
 
     // All hooks must be called before any conditional return.
-    const isAuthenticated = useAuthStore(
-        state => state.isAuthenticated
-    )
+    const isAuthenticated = useAuthStore(state => state.isAuthenticated)
 
     // FCM registration is controlled by authentication state.
     useFCMRegistration(isAuthenticated)

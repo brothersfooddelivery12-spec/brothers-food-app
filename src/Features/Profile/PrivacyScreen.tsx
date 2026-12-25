@@ -21,7 +21,7 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useAppTheme } from '../hook/use-app-theme'
 
 export default function PrivacyScreen(){
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const [phoneNumberHide, setPhoneNumberHide] = useState(false)
 
     return(
@@ -32,7 +32,7 @@ export default function PrivacyScreen(){
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View

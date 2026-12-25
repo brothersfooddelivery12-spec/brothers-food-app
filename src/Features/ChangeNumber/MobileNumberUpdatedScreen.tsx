@@ -11,7 +11,7 @@ import { useAppTheme } from '../hook/use-app-theme'
 import { usePreventDoublePress } from '../hook/usePreventDoublePress'
 
 export default function MobileNumberUpdatedScreen(){
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const preventDoublePress = usePreventDoublePress()
     const router = useRouter()
 
@@ -55,7 +55,7 @@ export default function MobileNumberUpdatedScreen(){
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View

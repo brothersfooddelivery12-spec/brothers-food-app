@@ -52,8 +52,6 @@ export default function FavouritesScreen() {
 
     const fetchFavouritesByTab = useCallback(async (
         tab: "restaurants" | "food",
-        latitude: number,
-        longitude: number,
         isRefresh = false
     ) => {
         if (isFetchingRef.current) return
@@ -70,7 +68,7 @@ export default function FavouritesScreen() {
             if (tab === "restaurants") {
                 const res = await measureApi(
                     "Favourite Restaurants",
-                    () => getFavoriteRestaurants(latitude, longitude)
+                    () => getFavoriteRestaurants()
                 )
 
                 if (!res.data.success) {
@@ -92,7 +90,7 @@ export default function FavouritesScreen() {
             } else {
                 const res = await measureApi(
                     "Favourite Foods",
-                    () => getFavoriteMenuItems(latitude, longitude)
+                    () => getFavoriteMenuItems()
                 )
 
                 if (!res.data.success) {
@@ -180,11 +178,7 @@ export default function FavouritesScreen() {
             scrollTo(animatedRef, 0, 0, false)
         })
 
-        fetchFavouritesByTab(
-            activeTab,
-            location.latitude,
-            location.longitude
-        )
+        fetchFavouritesByTab(activeTab)
     }, [activeTab, location, fetchFavouritesByTab])
 
     const filteredFavouriteData = useMemo<FavouriteItem[]>(() => {
@@ -212,8 +206,6 @@ export default function FavouritesScreen() {
 
         await fetchFavouritesByTab(
             activeTab,
-            location.latitude,
-            location.longitude,
             true
         )
     }, [activeTab, location, fetchFavouritesByTab])
@@ -522,7 +514,7 @@ export default function FavouritesScreen() {
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <Animated.View

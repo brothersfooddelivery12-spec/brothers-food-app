@@ -7,8 +7,7 @@ interface SessionState {
     hideSessionExpired: () => void
 }
 
-export const useSessionStore =
-create<SessionState>((set) => ({
+export const useSessionStore = create<SessionState>((set) => ({
     sessionExpired: false,
 
     showSessionExpired: () =>

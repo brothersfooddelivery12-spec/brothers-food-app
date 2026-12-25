@@ -126,7 +126,7 @@ export const FREQUENTLY_ADDED_TOGETHER: MenuItem[] = [
 ]
 
 export default function RestaurantMenuScreen(){
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const { width: SCREEN_WIDTH } = useWindowDimensions()
     const [favourite, setFavourite] = useState(false)
     const [search, setsearch] = useState("")
@@ -214,7 +214,7 @@ export default function RestaurantMenuScreen(){
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View

@@ -135,11 +135,7 @@ export default function RestaurantDetailsScreen() {
         try {
             setLoadingRestaurant(true)
 
-            const res = await getRestaurantById(
-                restaurantId,
-                location.latitude,
-                location.longitude
-            )
+            const res = await getRestaurantById(restaurantId)
 
             console.log("Restaurant response:", res.data)
 
@@ -230,17 +226,9 @@ export default function RestaurantDetailsScreen() {
             let res
 
             if (categoryId === "all") {
-                res = await getRestaurantMenu(
-                    restaurantId,
-                    latitude,
-                    longitude
-                )
+                res = await getRestaurantMenu(restaurantId)
             } else {
-                res = await getMenuByCategory(
-                    categoryId,
-                    latitude,
-                    longitude
-                )
+                res = await getMenuByCategory(categoryId)
             }
 
             console.log("Menu response:", res.data)
@@ -529,7 +517,7 @@ export default function RestaurantDetailsScreen() {
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             {loadingRestaurant ? (
@@ -1148,14 +1136,14 @@ export default function RestaurantDetailsScreen() {
                                     style={{ height: verticalScale(180) }}
                                 >
                                     <LottieView
-                                        source={require(
-                                            "../../../assets/animations/Loading3.json"
-                                        )}
+                                        source={
+                                            isDark ? require("@/assets/animations/Loading.json") : require("@/assets/animations/Loading3.json")
+                                        }
                                         autoPlay
                                         loop
                                         style={{
-                                            width: moderateScale(50),
-                                            height: moderateScale(50)
+                                            width: isDark ? moderateScale(80) : moderateScale(50),
+                                            height: isDark ? moderateScale(80) :moderateScale(50)
                                         }}
                                     />
                                 </View>

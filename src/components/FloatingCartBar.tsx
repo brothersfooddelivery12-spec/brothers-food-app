@@ -334,7 +334,7 @@ export default function FloatingCartBar({bottomOffset = 85}: FloatingCartBarProp
                     },
                     shadowOpacity: 0.18,
                     shadowRadius: 8,
-                    elevation: 8
+                    elevation: 4
                 }}
             >
                 {otherCarts.length > 0 && (

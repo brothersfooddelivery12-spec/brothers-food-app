@@ -181,59 +181,49 @@ export default function FoodDetailsScreen() {
         }
 
         if (!menu.is_available) {
-            showToast(
-                "This menu is currently unavailable",
-                "info"
-            )
+            showToast("This menu is currently unavailable", "info")
 
             return
         }
 
-        // if (!menu.restaurant) {
-        //     showToast(
-        //         "Restaurant details unavailable",
-        //         "info"
-        //     )
+        if (!menu.restaurant) {
+            showToast("Restaurant details unavailable", "info")
 
-        //     return
-        // }
+            return
+        }
 
-        // if (!menu.restaurant.is_open) {
-        //     showToast(
-        //         "Restaurant is currently closed",
-        //         "info"
-        //     )
+        if (!menu.restaurant.is_open) {
+            showToast("Restaurant is currently closed", "info")
 
-        //     return
-        // }
+            return
+        }
 
-        // addToCart({
-        //     restaurant: {
-        //         id: menu.restaurant.id,
-        //         restaurantName: menu.restaurant.name,
-        //         restaurantLogoUrl: menu.restaurant.LogoUrl,
-        //         deliveryFee: Number(menu.deliveryFee) || 0,
-        //         deliveryTime: menu.deliveryTime,
-        //         isOpen: menu.restaurant.isOpen
-        //     },
+        addToCart({
+            restaurant: {
+                id: menu.restaurant.id,
+                restaurantName: menu.restaurant.name,
+                restaurantLogoUrl: menu.restaurant.logo_url,
+                deliveryFee: Number(menu.delivery_fee) || 0,
+                isOpen: menu.restaurant.is_open
+            },
 
-        //     item: {
-        //         id: menu.id,
-        //         imageUrl: menu.image_url,
-        //         name: menu.name,
-        //         description: menu.description,
-        //         price: Number(menu.price),
-        //         quantity,
-        //         isAvailable: menu.is_available
-        //     }
-        // })
+            item: {
+                id: menu.id,
+                imageUrl: menu.image_url,
+                name: menu.name,
+                description: menu.description,
+                price: Number(menu.price),
+                quantity,
+                isAvailable: menu.is_available
+            }
+        })
 
-        // showToast(
-        //     quantity > 1
-        //         ? `${quantity} items added to cart`
-        //         : "Added to cart",
-        //     "success"
-        // )
+        showToast(
+            quantity > 1
+                ? `${quantity} items added to cart`
+                : "Menu added to cart",
+            "success"
+        )
 
         setQuantity(1)
     }, [menu, quantity, addToCart])
@@ -248,7 +238,7 @@ export default function FoodDetailsScreen() {
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             {loadingMenu ? (

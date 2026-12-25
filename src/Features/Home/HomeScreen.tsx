@@ -7,6 +7,7 @@ import LocationIcon from '@/assets/icon/LocationIcon3.svg'
 import NotificationIcon from '@/assets/icon/NotificationIcon.svg'
 import RestaurantIcon from '@/assets/icon/RestaurantFilledIcon.svg'
 import SearchIcon from '@/assets/icon/SearchOutline.svg'
+import BirthdayBonusModal from '@/components/BirthdayBonusModal'
 import FloatingCartBar from '@/components/FloatingCartBar'
 import { LoadingDots } from '@/components/LoadingDots'
 import RestaurantCard, { Restaurants } from "@/components/RestaurantCard"
@@ -45,6 +46,8 @@ const FLOATING_CART_SPACE = verticalScale(75)
 export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 export type LocationPermissionState = "checking" | "granted" | "denied" | "services-disabled"
+
+let birthdayModalShownThisLaunch = false
 
 export default function HomeScreen() {
     const { COLORS, isDark } = useAppTheme()
@@ -164,6 +167,7 @@ export default function HomeScreen() {
             }
 
             const profile = res.data.data
+            console.log(profile)
             const currentUser = useAuthStore.getState().user
 
             useAuthStore
@@ -189,11 +193,11 @@ export default function HomeScreen() {
         fetchUserProfile()
     }, [])
 
-    const syncFavourites = useCallback(async (latitude: number, longitude: number) => {
+    const syncFavourites = useCallback(async () => {
         try {
             const [restaurantRes, menuItemRes] = await Promise.allSettled([
-                getFavoriteRestaurants(latitude, longitude), 
-                getFavoriteMenuItems(latitude, longitude)
+                getFavoriteRestaurants(), 
+                getFavoriteMenuItems()
             ])
 
             const {setRestaurantIds, setMenuItemIds} = useFavouriteStore.getState()
@@ -227,10 +231,7 @@ export default function HomeScreen() {
             return
         }
 
-        syncFavourites(
-            location.latitude,
-            location.longitude
-        )
+        syncFavourites()
     },[location?.latitude, location?.longitude])
 
     const handleUseCurrentLocation = useCallback(async (showSuccessToast = true) => {
@@ -403,11 +404,11 @@ export default function HomeScreen() {
     const [categories, setCategories] = useState<Category[]>([])
     const [loadingCategories, setLoadingCategories] = useState(false)
 
-    const fetchCategories = useCallback(async (latitude: number, longitude: number) => {
+    const fetchCategories = useCallback(async () => {
         try {
             setLoadingCategories(true)
 
-            const res = await getCategories(latitude, longitude)
+            const res = await getCategories()
 
             //console.log("Categories response:", res.data)
 
@@ -472,11 +473,11 @@ export default function HomeScreen() {
     const [popularRestaurants, setPopularRestaurants] = useState<Restaurants[]>([])
     const [loadingPopularRestaurants, setLoadingPopularRestaurants] = useState(false)
 
-    const fetchPopularRestaurants = useCallback(async (latitude: number, longitude: number) => {
+    const fetchPopularRestaurants = useCallback(async () => {
         try {
             setLoadingPopularRestaurants(true)
 
-            const res = await getPopularRestaurants(latitude, longitude)
+            const res = await getPopularRestaurants()
 
             //console.log("Popular restaurants response:", res.data)
 
@@ -523,11 +524,11 @@ export default function HomeScreen() {
     const [popularMenu, setPopularMenu] = useState<MenuItem[]>([])
     const [loadingPopularMenu, setLoadingPopularMenu] = useState(false)
 
-    const fetchPopularMenu = useCallback(async (latitude: number, longitude: number) => {
+    const fetchPopularMenu = useCallback(async () => {
         try {
             setLoadingPopularMenu(true)
 
-            const res = await getPopularMenu(latitude, longitude)
+            const res = await getPopularMenu()
 
             //console.log("Popular menu response:", res.data)
 
@@ -571,11 +572,11 @@ export default function HomeScreen() {
     const [nearbyRestaurants, setNearbyRestaurants] = useState<NearByRestaurants[]>([])
     const [loadingNearby, setLoadingNearby] = useState(false)
 
-    const fetchNearbyRestaurants = useCallback(async (latitude: number, longitude: number) => {
+    const fetchNearbyRestaurants = useCallback(async () => {
         try {
             setLoadingNearby(true)
 
-            const res = await getNearbyRestaurants(latitude, longitude)
+            const res = await getNearbyRestaurants()
 
             //console.log("Nearby restaurants response:", res.data)
 
@@ -618,11 +619,7 @@ export default function HomeScreen() {
     const [loadingHome, setLoadingHome] = useState(true)
     const [refreshing, setRefreshing] = useState(false)
 
-    const fetchHomeData = useCallback(async (
-        latitude: number,
-        longitude: number,
-        isRefresh = false
-    ) => {
+    const fetchHomeData = useCallback(async (isRefresh = false) => {
         try {
             if (!isRefresh) {
                 setLoadingHome(true)
@@ -637,7 +634,7 @@ export default function HomeScreen() {
             await Promise.allSettled([
                 measureApi(
                     "Categories",
-                    () => fetchCategories(latitude, longitude)
+                    () => fetchCategories()
                 ),
                 measureApi(
                     "Advertisements",
@@ -645,11 +642,11 @@ export default function HomeScreen() {
                 ),
                 measureApi(
                     "Popular Restaurants",
-                    () => fetchPopularRestaurants(latitude, longitude)
+                    () => fetchPopularRestaurants()
                 ),
                 measureApi(
                     "Popular Menu",
-                    () => fetchPopularMenu(latitude, longitude)
+                    () => fetchPopularMenu()
                 )
             ])
 
@@ -658,7 +655,7 @@ export default function HomeScreen() {
             await Promise.allSettled([
                 measureApi(
                     "Nearby Restaurants",
-                    () => fetchNearbyRestaurants(latitude, longitude)
+                    () => fetchNearbyRestaurants()
                 )
             ])
         } catch (error) {
@@ -685,15 +682,8 @@ export default function HomeScreen() {
             setRefreshing(true)
 
             await Promise.allSettled([
-                fetchHomeData(
-                    location.latitude,
-                    location.longitude,
-                    true
-                ),
-                syncFavourites(
-                    location.latitude,
-                    location.longitude
-                ),
+                fetchHomeData(true),
+                syncFavourites(),
                 fetchUserProfile()
             ])
         } finally {
@@ -713,10 +703,7 @@ export default function HomeScreen() {
             return
         }
 
-        void fetchHomeData(
-            location.latitude,
-            location.longitude
-        )
+        void fetchHomeData()
     },[
         hasHydrated,
         location?.latitude,
@@ -743,6 +730,25 @@ export default function HomeScreen() {
     // )
 
     const user = useAuthStore((state) => state.user)
+
+    const [showBirthdayBonus, setShowBirthdayBonus] = useState(false)
+
+    useEffect(() => {
+        if (!user?.dateOfBirth || birthdayModalShownThisLaunch) {
+            return
+        }
+
+        const [year, month, day] = user.dateOfBirth.split("-").map(Number)
+
+        const today = new Date()
+
+        const isBirthday = today.getMonth() + 1 === month && today.getDate() === day
+
+        if (isBirthday) {
+            birthdayModalShownThisLaunch = true
+            setShowBirthdayBonus(true)
+        }
+    }, [user?.dateOfBirth])
 
     const getGreeting = () => {
         const hour = new Date().getHours()
@@ -1077,7 +1083,7 @@ export default function HomeScreen() {
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             {!hasHydrated ? (
@@ -1823,6 +1829,13 @@ export default function HomeScreen() {
 
             {hasCartItems && !showEmptyHome && !loadingHome && (
                 <FloatingCartBar />
+            )}
+
+            {showBirthdayBonus && (
+                <BirthdayBonusModal
+                    visible={showBirthdayBonus}
+                    onClose={() => setShowBirthdayBonus(false)}
+                />
             )}
         </SafeAreaView>
     )

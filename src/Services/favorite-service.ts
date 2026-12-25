@@ -1,4 +1,4 @@
-import { api } from "./http-client"
+import api from "./api-client"
 
 export interface FavoriteRestaurantResponse {
     id: string
@@ -22,15 +22,8 @@ export interface FavoriteRestaurantResponse {
     delivery_fee: string | number | null
 }
 
-export const getFavoriteRestaurants = (latitude: number, longitude: number) => {
-    return api.get("/favorites/restaurants",
-        {
-            params: {
-                latitude,
-                longitude
-            }
-        }
-    )
+export const getFavoriteRestaurants = () => {
+    return api.get("/favorites/restaurants")
 }
 
 export const addRestaurantToFavorites = (restaurantId: string) => {
@@ -70,15 +63,8 @@ export interface FavoriteMenuItemResponse {
     delivery_fee: string | number | null
 }
 
-export const getFavoriteMenuItems = (latitude: number, longitude: number) => {
-    return api.get("/favorites/menu-items",
-        {
-            params: {
-                latitude,
-                longitude
-            }
-        }
-    )
+export const getFavoriteMenuItems = () => {
+    return api.get("/favorites/menu-items")
 }
 
 export const addMenuItemToFavorites = (menuItemId: string) => {

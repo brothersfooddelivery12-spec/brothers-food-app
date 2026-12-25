@@ -24,9 +24,13 @@ export type UserProfile = {
     name: string
     email: string
     phone: string | null
-    image_url?: string | null
-    role?: "USER"
-    is_active?: boolean
+    picture_url: string | null
+    is_active: boolean
+    updated_at: string
+    created_at: string
+    date_of_birth: string | null
+    role: "USER"
+    google_id: string | null
 }
 
 export type EditUserRequest = {
@@ -34,6 +38,7 @@ export type EditUserRequest = {
     email?: string
     phone?: string
     image_url?: string
+    date_of_birth?: string | null
 }
 
 export const sendOtp = (req: SendOtpRequest) => {
@@ -66,15 +71,8 @@ export interface Category {
     updated_at: string
 }
 
-export const getCategories = (latitude: number, longitude: number) => {
-    return api.get("/categories",
-        {
-            params: {
-                latitude,
-                longitude
-            }
-        }
-    )
+export const getCategories = () => {
+    return api.get("/categories")
 }
 
 export interface Advertisement {
@@ -113,15 +111,8 @@ export interface PopularRestaurant {
     delivery_fee: string | null
 }
 
-export const getPopularRestaurants = (latitude: number, longitude: number) => {
-    return api.get("/restaurants/popular",
-        {
-            params: {
-                latitude,
-                longitude
-            }
-        }
-    )
+export const getPopularRestaurants = () => {
+    return api.get("/restaurants/popular")
 }
 
 export interface PopularMenuRestaurant {
@@ -155,15 +146,8 @@ export interface PopularMenu {
     delivery_fee: string
 }
 
-export const getPopularMenu = (latitude: number, longitude: number) => {
-    return api.get("/menu/popular",
-        {
-            params: {
-                latitude,
-                longitude
-            }
-        }
-    )
+export const getPopularMenu = () => {
+    return api.get("/menu/popular")
 }
 
 export interface NearbyRestaurant {
@@ -189,16 +173,8 @@ export interface NearbyRestaurant {
     price_for_two?: number | null
 }
 
-export const getNearbyRestaurants = (latitude: number, longitude: number) => {
-    return api.get(
-        "/restaurants/nearby",
-        {
-            params: {
-                latitude,
-                longitude
-            }
-        }
-    )
+export const getNearbyRestaurants = () => {
+    return api.get("/restaurants/nearby")
 }
 
 export type OrderPaymentMethod = "COD" | "ONLINE" | "WALLET"
@@ -273,26 +249,12 @@ export interface RestaurantDetails {
     price_for_two?: number | null
 }
 
-export const getRestaurantById = (restaurantId: string, latitude: number, longitude: number) => {
-    return api.get(`/restaurants/${restaurantId}`,
-        {
-            params: {
-                latitude,
-                longitude
-            }
-        }
-    )
+export const getRestaurantById = (restaurantId: string) => {
+    return api.get(`/restaurants/${restaurantId}`)
 }
 
-export const getRestaurantMenu = async (restaurantId: string, latitude: number, longitude: number) => {
-    return api.get(`/menu/restaurant/${restaurantId}`,
-        {
-            params: {
-                latitude,
-                longitude
-            }
-        }
-    )
+export const getRestaurantMenu = async (restaurantId: string) => {
+    return api.get(`/menu/restaurant/${restaurantId}`)
 }
 
 export type RestaurantCategory = {
@@ -309,21 +271,15 @@ export const getRestaurantCategories = async (restaurantId: string) => {
     return api.get(`/categories/restaurant/${restaurantId}`)
 }
 
-export const getMenuByCategory = async (categoryId: string, latitude: number, longitude: number) => {
-    return api.get(`/menu/${categoryId}`,
-        {
-            params: {
-                latitude,
-                longitude
-            }
-        }
-    )
+export const getMenuByCategory = async (categoryId: string) => {
+    return api.get(`/menu/${categoryId}`)
 }
 
 export interface MenuDetails {
     id: string
     category_id: string
-    restaurant_id: string
+    restaurant: PopularMenuRestaurant
+    delivery_fee: string
 
     name: string
     description: string
@@ -346,7 +302,7 @@ export interface MenuDetails {
 }
 
 export const getMenuById = (menuId: string) => {
-    return api.get(`/menu/${menuId}/item`)
+    return api.get(`/menu/${menuId}`)
 }
 
 export type CartPreviewItem = {

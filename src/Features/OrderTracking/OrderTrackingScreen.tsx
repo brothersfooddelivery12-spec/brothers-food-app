@@ -46,7 +46,7 @@ const orderSteps: OrderStep[] = [
 ]
 
 export default function OrderTrackingScreen() {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     
     const isOnline = true
     const [isExpanded, setIsExpanded] = useState(false)
@@ -96,7 +96,7 @@ export default function OrderTrackingScreen() {
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View

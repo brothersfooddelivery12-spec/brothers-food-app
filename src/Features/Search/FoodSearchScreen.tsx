@@ -25,7 +25,7 @@ const SIMILAR_SEARCHES = [
 ]
 
 export default function FoodSearchScreen() {
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
 
     const [search, setSearch] = useState("")
     const [debouncedSearch, setDebouncedSearch] = useState("")
@@ -121,7 +121,7 @@ export default function FoodSearchScreen() {
                     style={{
                         color: COLORS.primaryTextColor,
                         fontSize: moderateScale(15),
-                        marginTop: verticalScale(18)
+                        marginTop: verticalScale(12)
                     }}
                 >
                     Results for cheese Pizza
@@ -204,13 +204,13 @@ export default function FoodSearchScreen() {
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
             
             <View
                 className="flex-row items-center w-full -mx-1"
                 style={{
-                    paddingHorizontal: scale(14),
+                    paddingHorizontal: scale(12),
                     marginTop: verticalScale(10),
                     marginBottom: verticalScale(10),
                     gap: scale(10)
@@ -252,7 +252,7 @@ export default function FoodSearchScreen() {
                 ListFooterComponent={renderFooter}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{
-                    paddingHorizontal: scale(14),
+                    paddingHorizontal: scale(12),
                     paddingBottom: verticalScale(30)
                 }}
                 keyboardShouldPersistTaps="handled"

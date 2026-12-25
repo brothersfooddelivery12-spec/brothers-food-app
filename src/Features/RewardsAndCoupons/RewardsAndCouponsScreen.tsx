@@ -18,6 +18,7 @@ import PremiumBadgeIcon from '@/assets/icon/StarBadgeFilledIcon.svg'
 import { default as FoodIcon, default as UtensilsIcon } from '@/assets/icon/UtensilIcon2.svg'
 import SearchBar from '@/components/SearchBar'
 import { Coupon, getAvailableCoupons, getCoupons, getMyRewardAccount, getMyRewardTransactions, RewardAccount, RewardTransaction, RewardTransactionType } from '@/Services/api-service'
+import { useAuthStore } from '@/Stores/auth-store'
 import { hexToRgba } from '@/utils/hexToRgba'
 import * as Clipboard from "expo-clipboard"
 import { Image } from 'expo-image'
@@ -54,40 +55,6 @@ const UPCOMING_EVENTS = [
     {
         id: "4",
         imageUrl: "https://res.cloudinary.com/dcdg3s1pf/image/upload/v1788079368/ChatGPT_Image_Aug_30_2026_02_07_06_PM_ukhbqw.png"
-    }
-]
-
-const rewardActions = [
-    {
-        id: "order_food",
-        title: "Order Food",
-        description: "+10 pts per ₹100 spent",
-        badge: "Always Active",
-        icon: FoodIcon,
-    },
-    {
-        id: "write_review",
-        title: "Write Review",
-        description: "+50 pts per review",
-        icon: ReviewIcon,
-    },
-    {
-        id: "refer_friend",
-        title: "Refer Friend",
-        description: "+100 pts per referral",
-        icon: ReferIcon,
-    },
-    {
-        id: "birthday_bonus",
-        title: "Birthday Bonus",
-        description: "+250 pts on your day",
-        icon: BirthdayIcon,
-    },
-    {
-        id: "complete_challenges",
-        title: "Complete Challenges",
-        description: "+500 pts for milestones",
-        icon: ChallengeIcon,
     }
 ]
 
@@ -172,6 +139,43 @@ export default function RewardsAndCouponsScreen(){
     const {showToast} = useToast()
     const { COLORS, isDark } = useAppTheme()
     const preventDoublePress = usePreventDoublePress()
+    const user = useAuthStore(state => state.user)
+
+    const rewardActions = [
+        {
+            id: "order_food",
+            title: "Order Food",
+            description: "+10 pts per ₹100 spent",
+            badge: "Always Active",
+            icon: FoodIcon,
+        },
+        {
+            id: "write_review",
+            title: "Write Review",
+            description: "+50 pts per review",
+            icon: ReviewIcon,
+        },
+        {
+            id: "refer_friend",
+            title: "Refer Friend",
+            description: "+100 pts per referral",
+            icon: ReferIcon,
+        },
+        {
+            id: "birthday_bonus",
+            title: "Birthday Bonus",
+            description: user?.dateOfBirth
+                ? "+250 pts on your day"
+                : "Add your date of birth to unlock +250 bonus points",
+            icon: BirthdayIcon,
+        },
+        {
+            id: "complete_challenges",
+            title: "Complete Challenges",
+            description: "+500 pts for milestones",
+            icon: ChallengeIcon,
+        }
+    ]
 
     const [search, setsearch] = useState("")
     const [debouncedSearch, setDebouncedSearch] = useState("")
@@ -522,7 +526,7 @@ export default function RewardsAndCouponsScreen(){
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
         
             <View
@@ -859,8 +863,12 @@ export default function RewardsAndCouponsScreen(){
                                 <RewardActionsList
                                     data={rewardActions}
                                     brothersPlus={brothersPlus}
+                                    hasDateOfBirth={!!user?.dateOfBirth}
                                     onPress={item => {
                                         console.log("Pressed:", item.id)
+                                    }}
+                                    onUnlockBirthday={() => {
+                                        router.push("/edit-profile")
                                     }}
                                 />
 

@@ -16,13 +16,17 @@ export type RewardActionItem = {
 type RewardActionCardProps = {
     item: RewardActionItem
     isBrothersPlus?: boolean
+    showUnlock?: boolean
     onPress?: (item: RewardActionItem) => void
+    onUnlock?: () => void
 }
 
 const RewardActionCard = ({
     item,
     isBrothersPlus = false,
+    showUnlock = false,
     onPress,
+    onUnlock,
 }: RewardActionCardProps) => {
     const { COLORS } = useAppTheme()
 
@@ -76,11 +80,10 @@ const RewardActionCard = ({
                 </Text>
 
                 <Text
-                    className="font-medium"
                     style={{
                         color: hexToRgba(COLORS.primaryTextColor, 0.75),
                         fontSize: moderateScale(11),
-                        marginTop: verticalScale(2)
+                        marginTop: verticalScale(2.5)
                     }}
                 >
                     {item.description}
@@ -109,6 +112,30 @@ const RewardActionCard = ({
                     </View>
                 )}
             </View>
+
+            {showUnlock && (
+                <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={onUnlock}
+                    style={{
+                        paddingHorizontal: scale(12),
+                        paddingVertical: verticalScale(7),
+                        borderRadius: moderateScale(20),
+                        backgroundColor: COLORS.primaryColor,
+                        marginLeft: scale(6)
+                    }}
+                >
+                    <Text
+                        className="font-semibold"
+                        style={{
+                            color: COLORS.primaryBackgroundColor,
+                            fontSize: moderateScale(11)
+                        }}
+                    >
+                        Unlock
+                    </Text>
+                </TouchableOpacity>
+            )}
         </TouchableOpacity>
     )
 }

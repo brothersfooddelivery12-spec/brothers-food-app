@@ -68,7 +68,7 @@ export const notificationAPI = {
     },
 
     deleteAllNotifications: async () => {
-        const response = await api.delete("/notifications/notifications")
+        const response = await api.delete("/notifications")
 
         return response.data
     }

@@ -36,6 +36,7 @@ export interface UserAddress {
 
 export type Address = {
     id: string
+    user_id: string
     label: string
     receiver_name: string
     receiver_phone: string
@@ -47,7 +48,8 @@ export type Address = {
     pincode: string
     latitude: number
     longitude: number
-    is_default?: boolean
+    is_default: boolean
+    instructions: AddressInstructions | null
 }
 
 export type AddAddressRequest = {
@@ -103,13 +105,15 @@ export const setDefaultAddress = (addressId: string) => {
     return api.patch(`/user/me/address/${addressId}/default`)
 }
 
+export const setSelectedAddress = (addressId: string) => {
+    return api.patch(`/user/me/address/${addressId}/select`)
+}
+
 export interface UpdateAddressInstructionsRequest {
     address_id: string
     instructions: AddressInstructions
 }
 
-export const updateAddressInstructions = (
-    req: UpdateAddressInstructionsRequest
-) => {
+export const updateAddressInstructions = (req: UpdateAddressInstructionsRequest) => {
     return api.put("/user/me/address/instructions", req)
 }

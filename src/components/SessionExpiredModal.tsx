@@ -42,6 +42,8 @@ export default function SessionExpiredModal() {
                     className="w-full"
                     style={{
                         backgroundColor: COLORS.primaryBackgroundColor,
+                        borderColor: hexToRgba(COLORS.primaryTextColor, 0.1),
+                        borderWidth: moderateScale(0.7),
                         maxWidth: moderateScale(380),
                         borderRadius: moderateScale(24),
                         paddingTop: verticalScale(5),

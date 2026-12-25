@@ -19,7 +19,7 @@ import { useToast } from '../hook/ToastContext'
 import { useAppTheme } from '../hook/use-app-theme'
 
 export default function PaymentMethodScreen(){
-    const { COLORS } = useAppTheme()
+    const { COLORS, isDark } = useAppTheme()
     const { showToast } = useToast()
 
     const [openMenu, setOpenMenu] = useState<string | null>(null)
@@ -158,7 +158,7 @@ export default function PaymentMethodScreen(){
             <StatusBar
                 translucent
                 backgroundColor={COLORS.primaryBackgroundColor}
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <View

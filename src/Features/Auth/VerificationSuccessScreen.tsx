@@ -1,13 +1,16 @@
 import ArrowRightIcon from '@/assets/icon/ArrowRight.svg'
+import CakeIcon from '@/assets/icon/CakeIcon2.svg'
+import CalendarIcon from '@/assets/icon/DateIcon.svg'
 import DeliveryIcon from '@/assets/icon/DeliveryIcon.svg'
 import SecurityIcon from '@/assets/icon/SecurityIcon.svg'
 import UserIcon from '@/assets/icon/UserIcon.svg'
 import UtenisilIcon from '@/assets/icon/UtensilIcon2.svg'
+import CalendarPicker from '@/components/CalenderSheet'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { useLocalSearchParams, useRouter } from "expo-router"
 import LottieView from "lottie-react-native"
 import { useCallback, useState } from "react"
-import { StatusBar, Text, TextInput, View } from "react-native"
+import { StatusBar, Text, TextInput, TouchableOpacity, View } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated"
@@ -25,6 +28,8 @@ export default function VerificationSuccessScreen() {
     const {showToast} = useToast()
     const [fullName, setFullName] = useState("")
     const [nameError, setNameError] = useState(false)
+    const [dateOfBirth, setDateOfBirth] = useState<string>("")
+    const [dobPickerVisible, setDobPickerVisible] = useState(false)
     const [isUpdating, setIsUpdating] = useState(false)
 
     const router = useRouter()
@@ -39,14 +44,75 @@ export default function VerificationSuccessScreen() {
         translateX.value = withSpring(0)
     }, [])
 
+    const formatDateForApi = (date: Date) => {
+        const year = date.getFullYear()
+
+        const month = String(date.getMonth() + 1).padStart(2, "0")
+
+        const day = String(date.getDate()).padStart(2, "0")
+
+        return `${year}-${month}-${day}`
+    }
+
+    const formatDateForDisplay = (value: string) => {
+        if (!value) return ""
+
+        const [year, month, day] =
+            value.split("-").map(Number)
+
+        const date = new Date(
+            year,
+            month - 1,
+            day
+        )
+
+        return date.toLocaleDateString(
+            "en-IN",
+            {
+                day: "2-digit",
+                month: "long",
+                year: "numeric"
+            }
+        )
+    }
+
+    const handleDobConfirm = useCallback((selectedDate: Date) => {
+        const today = new Date()
+
+        if (selectedDate > today) {
+            showToast("Date of birth cannot be in the future", "info")
+
+            return
+        }
+
+        setDateOfBirth(formatDateForApi(selectedDate))
+
+        setDobPickerVisible(false)
+    },[])
+
+    const getDobPickerValue = useCallback(() => {
+        if (!dateOfBirth) {
+            return new Date(2000, 0, 1)
+        }
+
+        const [year, month, day] =
+            dateOfBirth
+                .split("-")
+                .map(Number)
+
+        return new Date(
+            year,
+            month - 1,
+            day
+        )
+    }, [dateOfBirth])
+
     const handleStartOrdering = useCallback(async () => {
         if (isUpdating) return
 
         if (userExists) {
             router.dismissAll()
-            router.replace(
-                "/(tabs)/home"
-            )
+            router.replace("/(tabs)/home")
 
             return
         }
@@ -68,7 +134,8 @@ export default function VerificationSuccessScreen() {
         try {
             const res = await editUserProfile(
                 {
-                    name: trimmedName
+                    name: trimmedName,
+                    date_of_birth: dateOfBirth || null
                 }
             )
 
@@ -84,26 +151,30 @@ export default function VerificationSuccessScreen() {
 
             useAuthStore
                 .getState()
-                .updateUser({name: res.data.data ?.name ?? trimmedName})
+                .updateUser({
+                    name: res.data.data ?.name ?? trimmedName,
+                    dateOfBirth: dateOfBirth ?? null,
+                })
+            
+            console.log("DOB being saved:", dateOfBirth)
 
             showToast("Profile updated successfully", "success")
 
             router.dismissAll()
 
-            router.replace(
-                "/(tabs)/home"
-            )
+            router.replace("/(tabs)/home")
         } catch (error: any) {
             console.log("Update profile error:", error)
 
             showToast(error?.message || "Unable to update profile", "warning")
 
+            setIsUpdating(false)
             resetSwipe()
         } finally {
             hideLoader()
             setIsUpdating(false)
         }
-    }, [userExists, fullName, isUpdating, resetSwipe, router, showToast])
+    }, [userExists, fullName, dateOfBirth, isUpdating, resetSwipe, router, showToast])
 
     const THUMB_SIZE = moderateScale(40)
     const HORIZONTAL_PADDING = scale(8)
@@ -162,7 +233,7 @@ export default function VerificationSuccessScreen() {
             <StatusBar
                 translucent
                 backgroundColor={ COLORS.primaryBackgroundColor }
-                barStyle="dark-content"
+                barStyle={isDark ? "light-content" : "dark-content"}
             />
 
             <KeyboardAwareScrollView
@@ -221,14 +292,15 @@ export default function VerificationSuccessScreen() {
                     }}
                 >
                     <View
-                        className="items-center justify-center bg-[#FFDBC9]/75"
+                        className="items-center justify-center"
                         style={{
                             width: moderateScale(48),
                             height: moderateScale(48),
-                            borderRadius: moderateScale(16)
+                            borderRadius: moderateScale(16),
+                            backgroundColor: hexToRgba(COLORS.accentColor, 0.18)
                         }}
                     >
-                        <DeliveryIcon width={moderateScale(24)} height={moderateScale(24)} color={COLORS.primaryTextColor} />
+                        <DeliveryIcon width={moderateScale(24)} height={moderateScale(24)} color={COLORS.primaryColor} />
                     </View>
 
                     <View className="items-start gap-1 justify-center">
@@ -265,11 +337,12 @@ export default function VerificationSuccessScreen() {
                     }}
                 >
                     <View
-                        className="items-center justify-center bg-[#FFE08E]/75"
+                        className="items-center justify-center"
                         style={{
                             width: moderateScale(48),
                             height: moderateScale(48),
-                            borderRadius: moderateScale(16)
+                            borderRadius: moderateScale(16),
+                            backgroundColor: hexToRgba(COLORS.accentColor, 0.24)
                         }}
                     >
                         <UtenisilIcon width={moderateScale(24)} height={moderateScale(24)} color={COLORS.secondaryColor} />
@@ -309,11 +382,12 @@ export default function VerificationSuccessScreen() {
                     }}
                 >
                     <View
-                        className="items-center justify-center bg-[#ECE1D5]/75"
+                        className="items-center justify-center"
                         style={{
                             width: moderateScale(48),
                             height: moderateScale(48),
-                            borderRadius: moderateScale(16)
+                            borderRadius: moderateScale(16),
+                            backgroundColor: hexToRgba(COLORS.secondaryColor, 0.14)
                         }}
                     >
                         <SecurityIcon width={moderateScale(24)} height={moderateScale(24)} color={COLORS.primaryTextColor} />
@@ -362,7 +436,6 @@ export default function VerificationSuccessScreen() {
                             </Text>
 
                             <Text
-                                className="font-medium"
                                 style={{
                                     color: hexToRgba(COLORS.primaryTextColor, 0.75),
                                     fontSize: moderateScale(11),
@@ -435,6 +508,84 @@ export default function VerificationSuccessScreen() {
                                 Please enter your full name
                             </Text>
                         )}
+
+                        <View
+                            className="self-start"
+                            style={{
+                                marginTop: verticalScale(12),
+                                marginLeft: scale(6)
+                            }}
+                        >
+                            <Text
+                                className="font-semibold"
+                                style={{
+                                    fontSize: moderateScale(13),
+                                    color: COLORS.primaryTextColor
+                                }}
+                            >
+                                Celebrate Your Birthday!
+                            </Text>
+
+                            <Text
+                                style={{
+                                    color: hexToRgba(COLORS.primaryTextColor, 0.75),
+                                    fontSize: moderateScale(11),
+                                    marginTop: verticalScale(3)
+                                }}
+                            >
+                                Add your date of birth and get 250 bonus points on your special day.
+                            </Text>
+                        </View>
+
+                        <TouchableOpacity
+                            activeOpacity={0.95}
+                            disabled={isUpdating}
+                            onPress={() => {
+                                if (!isUpdating) {
+                                    setDobPickerVisible(true)
+                                }
+                            }}
+                            className='gap-3 w-full flex-row items-center overflow-hidden'
+                            style={{
+                                backgroundColor: COLORS.secondaryBackgroundColor,
+                                borderColor: hexToRgba(COLORS.primaryTextColor, 0.1),
+                                borderWidth: moderateScale(0.7),
+                                marginTop: verticalScale(6),
+                                paddingRight: scale(15),
+                                paddingLeft: scale(9),
+                                height: verticalScale(46),
+                                borderRadius: moderateScale(18)
+                            }}
+                        >
+                            <View
+                                className="items-center justify-center"
+                                style={{
+                                    backgroundColor: hexToRgba(COLORS.neutralSurfaceColor, 0.65),
+                                    width: moderateScale(36),
+                                    height: moderateScale(36),
+                                    borderRadius: moderateScale(10)
+                                }}
+                            >
+                                <CakeIcon width={scale(20)} height={scale(20)} color={COLORS.primaryTextColor} strokeWidth={1.5} /> 
+                            </View>
+
+                            <Text
+                                className="tracking-wide font-medium flex-1"
+                                style={{
+                                    fontSize: moderateScale(13),
+                                    color: dateOfBirth
+                                        ? COLORS.inputTextColor
+                                        : COLORS.placeholderTextColor
+                                }}
+                            >
+                                {dateOfBirth
+                                    ? formatDateForDisplay(dateOfBirth)
+                                    : "Enter your Date of Birth"
+                                }
+                            </Text>
+
+                            <CalendarIcon width={moderateScale(22)} height={moderateScale(22)} color={hexToRgba(COLORS.primaryTextColor, 0.65)} strokeWidth={1.8} />
+                        </TouchableOpacity>
                     </>
                 )}
 
@@ -491,6 +642,20 @@ export default function VerificationSuccessScreen() {
                     You can always update your delivery location later.
                 </Text>
             </KeyboardAwareScrollView>
+
+            {dobPickerVisible && (
+                <CalendarPicker
+                    visible={dobPickerVisible}
+                    title="Select Date of Birth"
+                    selectedDate={getDobPickerValue()}
+                    futureDisable
+                    action="Select"
+                    onConfirm={handleDobConfirm}
+                    onClose={() => {
+                        setDobPickerVisible(false)
+                    }}
+                />
+            )}
         </SafeAreaView>
     )
 }
