@@ -28,7 +28,7 @@ import { Image } from "expo-image"
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from "expo-router"
 import LottieView from 'lottie-react-native'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { FlatList, StatusBar, Text, TouchableOpacity, useWindowDimensions, View } from "react-native"
+import { FlatList, StatusBar, Text, TouchableOpacity, View } from "react-native"
 import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated'
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
@@ -101,10 +101,18 @@ export const getUpiAppName = (packageName: string) => {
 
 export default function CheckoutScreen() {
     const { COLORS, isDark } = useAppTheme()
-    const { restaurantId } = useLocalSearchParams<{restaurantId: string}>()
+    const {
+        restaurantId,
+        isReorder
+    } = useLocalSearchParams<{
+        restaurantId: string
+        isReorder?: string
+    }>()
+
+    const isReordering = isReorder === "true"
+
     const insets = useSafeAreaInsets()
     const preventDoublePress = usePreventDoublePress()
-    const { width: SCREEN_WIDTH } = useWindowDimensions()
     const navigation = useNavigation()
     const {showToast} = useToast()
 
@@ -120,7 +128,6 @@ export default function CheckoutScreen() {
     const {savedPaymentMethods, addPaymentMethod, removePaymentMethod} = usePaymentMethodStore()
 
     const [addresses, setAddresses] = useState<UserAddress[]>([])
-    const [deliveryNote, setDeliveryNote] = useState("")
     const [loadingAddresses, setLoadingAddresses] = useState(true)
     const [selectedAddress, setSelectedAddress] = useState<string | null>(null)
     const [selectedPayment, setSelectedPayment] = useState<string | null>(null)
@@ -245,30 +252,15 @@ export default function CheckoutScreen() {
         showToast(`Coupon applied successfully`, "success")
     }, [appliedCoupon?.id])
 
-    useEffect(() => {
-        const unsubscribe = navigation.addListener(
-            "beforeRemove",
-            () => {
-                console.log("Leaving checkout - clearing coupon")
-
-                clearAppliedCoupon()
-            }
-        )
-
-        return unsubscribe
-    }, [navigation, clearAppliedCoupon])
-
     const router = useRouter()
 
     const [creatingOrder, setCreatingOrder] = useState(false)
     const [verifyingPayment, setVerifyingPayment] = useState(false)
     const [processingUpiApp, setProcessingUpiApp] = useState<string | null>(null)
 
-    const horizontalPadding = scale(28)
-    const gap = scale(12)
-    const cardWidth = (SCREEN_WIDTH - horizontalPadding - gap) / 2
-
     const carts = useCartStore((state) => state.carts)
+    const reorderCart = useCartStore((state) => state.reorderCart)
+    const clearReorderCart = useCartStore((state) => state.clearReorderCart)
     const removeRestaurantCart = useCartStore(state => state.removeRestaurantCart)
 
     const selectedCart = useMemo(() => {
@@ -276,10 +268,31 @@ export default function CheckoutScreen() {
             return null
         }
 
+        if (isReordering) {
+            return reorderCart?.id === restaurantId ? reorderCart : null
+        }
+
         return (
             carts.find((cart) => cart.id === restaurantId) ?? null
         )
-    }, [carts, restaurantId])
+    }, [carts, reorderCart, restaurantId, isReordering])
+
+    useEffect(() => {
+        const unsubscribe = navigation.addListener(
+            "beforeRemove",
+            () => {
+                console.log("Leaving checkout - clearing coupon")
+
+                clearAppliedCoupon()
+
+                if (isReordering) {
+                    clearReorderCart()
+                }
+            }
+        )
+
+        return unsubscribe
+    }, [navigation, clearAppliedCoupon, isReordering, clearReorderCart])
 
     const getAveragePreparationTime = (items: CartItem[]) => {
         const preparationTimes = items
@@ -473,7 +486,15 @@ export default function CheckoutScreen() {
                 })
 
                 clearAppliedCoupon()
-                removeRestaurantCart(completedCart.id)
+
+                if (isReordering) {
+                    clearReorderCart()
+                }
+
+                if (!isReordering) {
+                    removeRestaurantCart(completedCart.id)
+                }
+
                 currentOrderIdRef.current = null
 
                 return
@@ -797,8 +818,7 @@ export default function CheckoutScreen() {
                         quantity: item.quantity
                     })
                 ),
-            coupon_id: appliedCoupon?.id ?? null,
-            note: deliveryNote.trim() || null
+            coupon_id: appliedCoupon?.id ?? null
         }
 
         try {
@@ -845,7 +865,13 @@ export default function CheckoutScreen() {
                     params: successParams
                 })
 
-                removeRestaurantCart(completedCart.id)
+                if (isReordering) {
+                    clearReorderCart()
+                }
+
+                if (!isReordering) {
+                    removeRestaurantCart(completedCart.id)
+                }
 
                 return
             }
@@ -888,7 +914,13 @@ export default function CheckoutScreen() {
                     params: successParams
                 })
 
-                removeRestaurantCart(completedCart.id)
+                if (isReordering) {
+                    clearReorderCart()
+                }
+
+                if (!isReordering) {
+                    removeRestaurantCart(completedCart.id)
+                }
 
                 return
             }
@@ -954,8 +986,16 @@ export default function CheckoutScreen() {
         loading,
         wallet,
         grandTotal,
+        averagePreparationTime,
+        isReordering,
+        appliedCoupon?.id,
         getOrderPaymentMethod,
         startUpiPayment,
+        clearAppliedCoupon,
+        clearReorderCart,
+        removeRestaurantCart,
+        showLoader,
+        hideLoader,
         router
     ])
 

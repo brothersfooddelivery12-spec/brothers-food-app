@@ -48,6 +48,8 @@ export default function EditProfileScreen(){
     const {showToast} = useToast()
     const { COLORS, isDark } = useAppTheme()
 
+    const isDobSaved = !!user?.dateOfBirth
+
     const [initialLoading, setInitialLoading] = useState(false)
     const [dateOfBirth, setDateOfBirth] = useState<string>("")
     const [dobPickerVisible, setDobPickerVisible] = useState(false)
@@ -93,14 +95,9 @@ export default function EditProfileScreen(){
     const formatDateForDisplay = (value: string) => {
         if (!value) return ""
 
-        const [year, month, day] =
-            value.split("-").map(Number)
+        const [year, month, day] = value.split("-").map(Number)
 
-        const date = new Date(
-            year,
-            month - 1,
-            day
-        )
+        const date = new Date(year, month - 1, day)
 
         return date.toLocaleDateString(
             "en-IN",
@@ -131,16 +128,9 @@ export default function EditProfileScreen(){
             return new Date(2000, 0, 1)
         }
 
-        const [year, month, day] =
-            dateOfBirth
-                .split("-")
-                .map(Number)
+        const [year, month, day] = dateOfBirth.split("-").map(Number)
 
-        return new Date(
-            year,
-            month - 1,
-            day
-        )
+        return new Date(year, month - 1, day)
     }, [dateOfBirth])
 
     const handlePickImage = async () => {
@@ -202,13 +192,13 @@ export default function EditProfileScreen(){
                     phone: trimmedPhone
                 }),
 
-                ...(dateOfBirth && {
-                    date_of_birth: dateOfBirth
+                ...(!user?.dateOfBirth && dateOfBirth && {
+                    dob: dateOfBirth
                 }),
 
                 ...(profileImage && profileImage.startsWith("http") && {
-                        image_url: profileImage
-                    })
+                    picture_url: profileImage
+                })
             })
 
             console.log("Edit profile response:", profileRes.data)
@@ -235,7 +225,7 @@ export default function EditProfileScreen(){
                     null,
 
                 dateOfBirth:
-                    updatedProfile?.date_of_birth ??
+                    updatedProfile?.dob ??
                     dateOfBirth ??
                     user?.dateOfBirth ??
                     null,
@@ -721,9 +711,9 @@ export default function EditProfileScreen(){
 
                     <TouchableOpacity
                         activeOpacity={0.95}
-                        disabled={loading}
+                        disabled={loading || isDobSaved}
                         onPress={() => {
-                            if (!loading) {
+                            if (!loading && !isDobSaved) {
                                 setDobPickerVisible(true)
                             }
                         }}
@@ -761,9 +751,7 @@ export default function EditProfileScreen(){
                             }}
                         >
                             {dateOfBirth
-                                ? formatDateForDisplay(
-                                    dateOfBirth
-                                )
+                                ? formatDateForDisplay(dateOfBirth)
                                 : "Enter your Date of Birth"
                             }
                         </Text>

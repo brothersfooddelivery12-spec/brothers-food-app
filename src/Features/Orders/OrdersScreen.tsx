@@ -1,7 +1,8 @@
 import DeliveryIcon from '@/assets/icon/DeliveryIcon.svg'
 import SearchBar from "@/components/SearchBar"
-import { cancelOrder, getOrderById, getUserOrders, OrderListItem, OrderListStatus } from "@/Services/api-service"
+import { cancelOrder, getOrderById, getUserOrders, OrderListItem, OrderListStatus, previewReorder } from "@/Services/api-service"
 import { hideLoader, showLoader } from '@/Services/loader-service'
+import { useCartStore } from '@/Stores/useCartStore'
 import { formatOrderId } from '@/utils/formatOrderID'
 import { hexToRgba } from '@/utils/hexToRgba'
 import { measureApi } from '@/utils/measureApiRes'
@@ -401,9 +402,55 @@ export default function OrdersScreen() {
         })
     }, [])
 
-    const handleReorder = useCallback((orderId: string) => {
-        console.log("Reorder:", orderId)
-    }, [])
+    const setReorderCart = useCartStore((state) => state.setReorderCart)
+
+    const clearReorderCart = useCartStore((state) => state.clearReorderCart)
+
+    const handleReorder = useCallback(async (orderId: string) => {
+        try {
+            showLoader()
+            clearReorderCart()
+
+            const response = await previewReorder(orderId)
+
+            if (!response.data.success) {
+                showToast(response.data.message ?? "Unable to reorder this order", "info")
+                
+                return
+            }
+
+            const { restaurant, items } = response.data.data
+
+            if (!restaurant || !items?.length) {
+                showToast("No items available to reorder", "info")
+                return
+            }
+
+            setReorderCart({
+                id: restaurant.id,
+                restaurantName: restaurant.restaurantName,
+                restaurantLogoUrl: restaurant.restaurantLogoUrl,
+                deliveryFee: restaurant.deliveryFee,
+                isOpen: restaurant.isOpen,
+                items
+            })
+
+            router.push({
+                pathname: "/checkout",
+                params: {
+                    restaurantId: restaurant.id,
+                    isReorder: "true"
+                }
+            })
+
+        } catch (error: any) {
+            console.log("Preview Reorder Error:", error?.response?.data || error.message)
+
+            showToast(error?.response?.data?.message ?? "Something went wrong", "info")
+        } finally {
+            hideLoader()
+        }
+    }, [showLoader, hideLoader, setReorderCart, clearReorderCart, router])
 
     const handleInvoice = useCallback((orderId: string) => {
         console.log("Invoice:", orderId)

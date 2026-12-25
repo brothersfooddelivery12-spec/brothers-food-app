@@ -37,8 +37,8 @@ export type EditUserRequest = {
     name?: string
     email?: string
     phone?: string
-    image_url?: string
-    date_of_birth?: string | null
+    picture_url?: string
+    dob?: string | null
 }
 
 export const sendOtp = (req: SendOtpRequest) => {
@@ -703,4 +703,34 @@ export interface RewardConfig {
 
 export const getRewardsConfig = async () => {
     return api.get('/rewards/config')
+}
+
+export interface ReorderRestaurant {
+    id: string
+    restaurantName: string
+    restaurantLogoUrl: string
+    deliveryFee: number
+    isOpen: boolean
+}
+
+export interface ReorderItem {
+    id: string
+    imageUrl: string
+    name: string
+    description: string
+    price: number
+    preparationTime: number
+    isAvailable: boolean
+    quantity: number
+}
+
+export interface PreviewReorderResponse {
+    restaurant: ReorderRestaurant
+    items: ReorderItem[]
+}
+
+export const previewReorder = async (orderId: string) => {
+    const response = await api.post(`/cart/${orderId}/preview`)
+
+    return response
 }

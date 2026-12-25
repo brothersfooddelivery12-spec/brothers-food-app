@@ -180,6 +180,7 @@ export default function HomeScreen() {
                     name: profile.name ?? currentUser?.name ?? "",
                     email: profile.email ?? currentUser?.email ?? "",
                     phone: profile.phone ?? currentUser?.phone ?? null,
+                    dateOfBirth: profile.dob ?? currentUser?.dateOfBirth ?? null,
                     profileImage: profile.image_url ?? currentUser?.profileImage,
                     isActive: profile.is_active ?? currentUser?.isActive ?? true,
                     role: profile.role ?? currentUser?.role ?? "USER"

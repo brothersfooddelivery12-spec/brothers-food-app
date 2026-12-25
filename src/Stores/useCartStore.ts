@@ -49,6 +49,10 @@ type CartStore = {
     latestRestaurantId: string | null
     hasHydrated: boolean
 
+    reorderCart: RestaurantCart | null
+    setReorderCart: (cart: RestaurantCart) => void
+    clearReorderCart: () => void
+
     setHasHydrated: (value: boolean) => void
     addToCart: (payload: AddToCartPayload) => void
     selectRestaurant: (restaurantId: string) => void
@@ -71,6 +75,20 @@ export const useCartStore = create<CartStore>()(
             activeRestaurantId: null,
             latestRestaurantId: null,
             hasHydrated: false,
+
+            reorderCart: null,
+
+            setReorderCart: (cart) => {
+                set({
+                    reorderCart: cart
+                })
+            },
+
+            clearReorderCart: () => {
+                set({
+                    reorderCart: null
+                })
+            },
 
             setHasHydrated: (value) => {
                 set({ hasHydrated: value })
