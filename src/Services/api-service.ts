@@ -734,3 +734,63 @@ export const previewReorder = async (orderId: string) => {
 
     return response
 }
+
+export interface SearchRestaurant {
+    id: string
+    restaurantName: string
+    restaurantLogoUrl: string
+    deliveryFee: number
+    isOpen: boolean
+}
+
+export interface SearchMenuItem {
+    id: string
+    imageUrl: string
+    name: string
+    description: string
+    price: number
+    preparationTime: number
+    isAvailable: boolean
+    isVeg: boolean
+    rating: number
+    isFavourite: boolean
+}
+
+export interface SearchMenuResult {
+    restaurant: SearchRestaurant
+    item: SearchMenuItem
+}
+
+export const searchMenuItems = async (
+    query: string,
+    limit: number = 20,
+    offset: number = 0
+) => {
+    const response = await api.get('/search/menu_item', {
+        params: {
+            query,
+            limit,
+            offset
+        }
+    })
+
+    return response.data
+}
+
+export type RestaurantSearchResult = PopularRestaurant
+
+export const SearchRestaurants = async (
+    query: string,
+    limit: number = 20,
+    offset: number = 0
+) => {
+    const response = await api.get('/search/restaurant', {
+        params: {
+            query,
+            limit,
+            offset
+        }
+    })
+
+    return response.data
+}

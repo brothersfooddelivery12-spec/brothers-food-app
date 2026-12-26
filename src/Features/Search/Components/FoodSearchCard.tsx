@@ -14,7 +14,7 @@ import { moderateScale, verticalScale } from "react-native-size-matters"
 export interface FoodSearchCardProps {
     id: string
     name: string
-    restaurant: string
+    description: string
     rating: number
     deliveryTime: string
     price: number
@@ -31,7 +31,7 @@ export interface FoodSearchCardProps {
 
 const FoodSearchCard = ({
     name,
-    restaurant,
+    description,
     rating,
     deliveryTime,
     price,
@@ -87,7 +87,16 @@ const FoodSearchCard = ({
                     }}
                 >
                     <Image
-                        source={{ uri: image }}
+                        source={
+                            hasImage
+                                ? {
+                                    uri: image
+                                }
+                                : DefaultFoodImage
+                        }
+                        onError={() => {
+                            setImageError(true)
+                        }}
                         contentFit="cover"
                         cachePolicy="memory-disk"
                         style={{
@@ -194,7 +203,7 @@ const FoodSearchCard = ({
             <View
                 className="px-3 pb-3"
                 style={{
-                    height: verticalScale(90),
+                    height: verticalScale(105),
                     paddingTop: moderateScale(2)
                 }}
             >
@@ -245,13 +254,13 @@ const FoodSearchCard = ({
                     className="font-medium"
                     style={{
                         fontSize: moderateScale(11),
-                        marginTop: moderateScale(1),
+                        marginTop: moderateScale(3.5),
                         color: isInactive
                             ? hexToRgba(COLORS.primaryTextColor, 0.38)
                             : hexToRgba(COLORS.primaryTextColor, 0.65)
                     }}
                 >
-                    by {restaurant}
+                    {description}
                 </Text>
 
                 <View

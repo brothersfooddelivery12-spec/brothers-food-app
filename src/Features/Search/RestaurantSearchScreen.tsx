@@ -1,16 +1,20 @@
 import BackArrowIcon from "@/assets/icon/ArrowLeft.svg"
 import LocationIcon from "@/assets/icon/LocationIcon3.svg"
+import SearchIcon from '@/assets/icon/SearchFilledIcon.svg'
 import RestaurantCard from "@/components/RestaurantCard"
 import SearchBar from "@/components/SearchBar"
 import { restaurants } from "@/constant/RestaurantData"
 import { RestaurantSearchData } from "@/constant/RestaurantSearchData"
+import { RestaurantSearchResult, SearchRestaurants } from "@/Services/api-service"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { Image } from "expo-image"
 import { router } from "expo-router"
-import { useCallback, useEffect, useState } from "react"
+import LottieView from "lottie-react-native"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { FlatList, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
+import { useToast } from "../hook/ToastContext"
 import { useAppTheme } from "../hook/use-app-theme"
 import RestaurantSearchCard from "./Components/RestaurantSearchCard"
 
@@ -53,19 +57,165 @@ const RECENTLY_VIEWED = [
     },
 ]
 
+const PAGE_SIZE = 20
+
 export default function RestaurantSearchScreen() {
     const { COLORS, isDark } = useAppTheme()
+    const {showToast} = useToast()
 
+    const [restaurantResults, setRestaurantResults] = useState<RestaurantSearchResult[]>([])
+    const [searchLoading, setSearchLoading] = useState(false)
+    const [loadingMore, setLoadingMore] = useState(false)
+    const [searchError, setSearchError] = useState(false)
+    const [retryCount, setRetryCount] = useState(0)
+
+    const searchOffsetRef = useRef(0)
+    const searchHasMoreRef = useRef(true)
+    const searchRequestInProgressRef = useRef(false)
+    const searchRequestIdRef = useRef(0)
     const [search, setsearch] = useState("")
     const [debouncedSearch, setDebouncedSearch] = useState("")
 
+    const fetchRestaurants = useCallback(async (
+        query: string,
+        reset = false,
+        isRefresh = false
+    ) => {
+        const trimmedQuery = query.trim()
+
+        if (trimmedQuery.length < 2) return
+
+        if (reset) {
+            searchRequestIdRef.current += 1
+            searchRequestInProgressRef.current = false
+
+            searchOffsetRef.current = 0
+            searchHasMoreRef.current = true
+
+            setRestaurantResults([])
+            setSearchError(false)
+        } else {
+            if (searchRequestInProgressRef.current || !searchHasMoreRef.current) {
+                return
+            }
+        }
+
+        const requestId = searchRequestIdRef.current
+        const offset = reset ? 0 : searchOffsetRef.current
+
+        try {
+            searchRequestInProgressRef.current = true
+
+            if (reset && !isRefresh) {
+                setSearchLoading(true)
+            } else if (!reset) {
+                setLoadingMore(true)
+            }
+
+            const response = await SearchRestaurants(
+                trimmedQuery,
+                PAGE_SIZE,
+                offset
+            )
+
+            console.log("Search Response: ", response)
+
+            if (requestId !== searchRequestIdRef.current) return
+
+            if (!Array.isArray(response)) {
+                if (reset) setSearchError(true)
+
+                showToast("Unable to search restaurants", "warning")
+                return
+            }
+
+            const newItems: RestaurantSearchResult[] = response
+
+            setRestaurantResults(prev =>
+                reset ? newItems : [...prev, ...newItems]
+            )
+
+            searchOffsetRef.current = offset + newItems.length
+            searchHasMoreRef.current = newItems.length === PAGE_SIZE
+
+            setSearchError(false)
+
+        } catch (error: any) {
+            if (requestId !== searchRequestIdRef.current) return
+
+            console.log(
+                "Search Restaurants Error:",
+                error?.response?.data ?? error
+            )
+
+            if (reset) setSearchError(true)
+
+            showToast(
+                error?.response?.data?.message ||
+                error?.message ||
+                "Unable to search restaurants",
+                "warning"
+            )
+
+        } finally {
+            if (requestId === searchRequestIdRef.current) {
+                searchRequestInProgressRef.current = false
+                setSearchLoading(false)
+                setLoadingMore(false)
+            }
+        }
+    }, [])
+
     useEffect(() => {
         const timer = setTimeout(() => {
-            setDebouncedSearch(search)
+            setDebouncedSearch(search.trim())
         }, 400)
 
         return () => clearTimeout(timer)
     }, [search])
+
+    useEffect(() => {
+        const query = debouncedSearch.trim()
+
+        if (query.length < 2) {
+            searchRequestIdRef.current += 1
+            searchRequestInProgressRef.current = false
+
+            searchOffsetRef.current = 0
+            searchHasMoreRef.current = true
+
+            setRestaurantResults([])
+            setSearchLoading(false)
+            setLoadingMore(false)
+            setSearchError(false)
+
+            return
+        }
+
+        fetchRestaurants(query, true)
+
+    }, [debouncedSearch, fetchRestaurants, retryCount])
+
+    const handleLoadMore = useCallback(() => {
+        if (
+            searchLoading ||
+            loadingMore ||
+            search.trim() !== debouncedSearch.trim() ||
+            debouncedSearch.trim().length < 2 ||
+            searchRequestInProgressRef.current ||
+            !searchHasMoreRef.current
+        ) {
+            return
+        }
+
+        fetchRestaurants(debouncedSearch, false)
+    }, [
+        search,
+        debouncedSearch,
+        searchLoading,
+        loadingMore,
+        fetchRestaurants
+    ])
 
     const handleRestaurantPress = useCallback(
         (restaurant: any) => {
@@ -118,38 +268,284 @@ export default function RestaurantSearchScreen() {
         )
 
     const renderResultsHeader = useCallback(() => (
-            <View>
-                <Text
-                    className="font-bold"
-                    style={{
-                        color: COLORS.primaryTextColor,
-                        fontSize: moderateScale(16),
-                        marginTop: verticalScale(2),
-                    }}
-                >
-                    Restaurants matching{" "}
-                    {search || "Burger King"}
-                </Text>
+        <View>
+            <Text
+                className="font-bold"
+                style={{
+                    color: COLORS.primaryTextColor,
+                    fontSize: moderateScale(16),
+                    marginTop: verticalScale(2)
+                }}
+            >
+                Restaurants matching "{debouncedSearch}"
+            </Text>
 
-                <Text
-                    className="font-medium"
+            <Text
+                className="font-medium"
+                style={{
+                    color: hexToRgba(COLORS.primaryTextColor, 0.65),
+                    fontSize: moderateScale(11.5),
+                    marginTop: verticalScale(4)
+                }}
+            >
+                {restaurantResults.length} Restaurants Found
+            </Text>
+        </View>
+    ), [
+        debouncedSearch,
+        restaurantResults.length
+    ])
+
+    const renderEmpty = useCallback(() => {
+        if (!debouncedSearch.trim()) {
+            return (
+                <View
+                    className="flex-1 items-center justify-center"
+                    style={{ paddingVertical: verticalScale(20) }}
+                >
+                    <View
+                        className="items-center justify-center mx-2"
+                        style={{
+                            backgroundColor: COLORS.secondaryBackgroundColor,
+                            borderColor: hexToRgba(COLORS.primaryTextColor, 0.1),
+                            borderWidth: moderateScale(0.5),
+                            paddingHorizontal: scale(20),
+                            paddingVertical: verticalScale(24),
+                            borderRadius: moderateScale(20)
+                        }}
+                    >
+                        <View
+                            className="items-center justify-center rounded-full"
+                            style={{
+                                backgroundColor: hexToRgba(COLORS.accentColor, 0.15),
+                                width: moderateScale(52),
+                                height: moderateScale(52)
+                            }}
+                        >
+                            <SearchIcon
+                                width={moderateScale(24)}
+                                height={moderateScale(24)}
+                                color={COLORS.secondaryColor}
+                                strokeWidth={1.5}
+                            />
+                        </View>
+
+                        <Text
+                            className="font-bold text-center"
+                            style={{
+                                color: COLORS.primaryTextColor,
+                                fontSize: moderateScale(15),
+                                marginTop: verticalScale(12)
+                            }}
+                        >
+                            Discover Restaurants
+                        </Text>
+
+                        <Text
+                            className="font-medium text-center"
+                            style={{
+                                color: hexToRgba(COLORS.primaryTextColor, 0.75),
+                                fontSize: moderateScale(11),
+                                lineHeight: moderateScale(15),
+                                marginTop: verticalScale(4)
+                            }}
+                        >
+                            Search for your favourite restaurants, cafes and places to enjoy delicious food.
+                        </Text>
+                    </View>
+                </View>
+            )
+        }
+
+        if (searchLoading) {
+            return (
+                <View className="flex-1 items-center justify-center">
+                    <LottieView
+                        source={
+                            isDark
+                                ? require("@/assets/animations/Food_Loading.json")
+                                : require("@/assets/animations/Food_Loading2.json")
+                        }
+                        autoPlay
+                        loop
+                        style={{
+                            width: moderateScale(125),
+                            height: moderateScale(125)
+                        }}
+                    />
+                </View>
+            )
+        }
+
+        if (searchError) {
+            return (
+                <View
+                    className="flex-1 items-center justify-center"
+                    style={{ paddingVertical: verticalScale(20) }}
+                >
+                    <View
+                        className="items-center justify-center mx-2"
+                        style={{
+                            backgroundColor: COLORS.secondaryBackgroundColor,
+                            borderColor: hexToRgba(COLORS.primaryTextColor, 0.1),
+                            borderWidth: moderateScale(0.5),
+                            paddingHorizontal: scale(20),
+                            paddingVertical: verticalScale(24),
+                            borderRadius: moderateScale(20)
+                        }}
+                    >
+                        <View
+                            className="items-center justify-center rounded-full"
+                            style={{
+                                backgroundColor: hexToRgba(COLORS.accentColor, 0.15),
+                                width: moderateScale(52),
+                                height: moderateScale(52)
+                            }}
+                        >
+                            <SearchIcon
+                                width={moderateScale(24)}
+                                height={moderateScale(24)}
+                                color={COLORS.secondaryColor}
+                                strokeWidth={1.5}
+                            />
+                        </View>
+
+                        <Text
+                            className="font-bold text-center"
+                            style={{
+                                color: COLORS.primaryTextColor,
+                                fontSize: moderateScale(15),
+                                marginTop: verticalScale(12)
+                            }}
+                        >
+                            Unable to Search Restaurants
+                        </Text>
+
+                        <Text
+                            className="font-medium text-center"
+                            style={{
+                                color: hexToRgba(COLORS.primaryTextColor, 0.75),
+                                fontSize: moderateScale(11),
+                                lineHeight: moderateScale(15),
+                                marginTop: verticalScale(4)
+                            }}
+                        >
+                            Something went wrong while finding restaurants. Please try again.
+                        </Text>
+
+                        <TouchableOpacity
+                            activeOpacity={0.85}
+                            onPress={() => setRetryCount(prev => prev + 1)}
+                            style={{
+                                backgroundColor: COLORS.primaryColor,
+                                paddingHorizontal: scale(20),
+                                paddingVertical: verticalScale(9),
+                                borderRadius: moderateScale(12),
+                                marginTop: verticalScale(14)
+                            }}
+                        >
+                            <Text
+                                className="font-semibold"
+                                style={{
+                                    color: COLORS.primaryBackgroundColor,
+                                    fontSize: moderateScale(12)
+                                }}
+                            >
+                                Try Again
+                            </Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            )
+        }
+
+        return (
+            <View
+                className="flex-1 items-center justify-center"
+                style={{ paddingVertical: verticalScale(20) }}
+            >
+                <View
+                    className="items-center justify-center mx-2"
                     style={{
-                        color: hexToRgba(COLORS.primaryTextColor, 0.65),
-                        fontSize: moderateScale(11.5),
-                        marginTop: verticalScale(4)
+                        backgroundColor: COLORS.secondaryBackgroundColor,
+                        borderColor: hexToRgba(COLORS.primaryTextColor, 0.1),
+                        borderWidth: moderateScale(0.5),
+                        paddingHorizontal: scale(20),
+                        paddingVertical: verticalScale(24),
+                        borderRadius: moderateScale(20)
                     }}
                 >
-                    {/* {filteredRestaurants.length}{" "} */}
-                    12 Restaurants Found
-                </Text>
+                    <View
+                        className="items-center justify-center rounded-full"
+                        style={{
+                            backgroundColor: hexToRgba(COLORS.accentColor, 0.15),
+                            width: moderateScale(52),
+                            height: moderateScale(52)
+                        }}
+                    >
+                        <SearchIcon
+                            width={moderateScale(24)}
+                            height={moderateScale(24)}
+                            color={COLORS.secondaryColor}
+                            strokeWidth={1.5}
+                        />
+                    </View>
+
+                    <Text
+                        className="font-bold text-center"
+                        style={{
+                            color: COLORS.primaryTextColor,
+                            fontSize: moderateScale(15),
+                            marginTop: verticalScale(12)
+                        }}
+                    >
+                        No Restaurants Found
+                    </Text>
+
+                    <Text
+                        className="font-medium text-center"
+                        style={{
+                            color: hexToRgba(COLORS.primaryTextColor, 0.75),
+                            fontSize: moderateScale(11),
+                            lineHeight: moderateScale(15),
+                            marginTop: verticalScale(4)
+                        }}
+                    >
+                        We couldn't find any restaurants matching "{debouncedSearch}". Try searching with a different restaurant name.
+                    </Text>
+                </View>
             </View>
-        ),
-        [search, // filteredRestaurants.length
-        ]
-    )
+        )
+    }, [
+        debouncedSearch,
+        searchLoading,
+        searchError,
+        setRetryCount
+    ])
 
     const renderFooter = useCallback(() => (
-            <View>
+            <>
+                {loadingMore && (
+                    <View
+                        className="items-center justify-center"
+                        style={{ paddingTop: verticalScale(16) }}
+                    >
+                        <LottieView
+                            source={
+                                isDark
+                                    ? require("@/assets/animations/Loading.json")
+                                    : require("@/assets/animations/Loading3.json")
+                            }
+                            autoPlay
+                            loop
+                            style={{
+                                width: isDark ? moderateScale(75) : moderateScale(45),
+                                height: isDark ? moderateScale(75) : moderateScale(45)
+                            }}
+                        />
+                    </View>
+                )}
+
                 <Text
                     className="font-bold"
                     style={{
@@ -354,7 +750,7 @@ export default function RestaurantSearchScreen() {
                         )
                     })}
                 </ScrollView>
-            </View>
+            </>
         ),
         [
             search,
@@ -417,19 +813,23 @@ export default function RestaurantSearchScreen() {
                 nestedScrollEnabled
                 renderItem={renderRestaurantSearchCard}
                 keyExtractor={(item) => String(item.id)}
+                onEndReached={handleLoadMore}
+                onEndReachedThreshold={0.5}
                 ListHeaderComponent={renderResultsHeader}
                 ListFooterComponent={renderFooter}
+                ListEmptyComponent={renderEmpty}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="none"
-                initialNumToRender={5}
-                maxToRenderPerBatch={5}
-                windowSize={7}
                 updateCellsBatchingPeriod={50}
                 removeClippedSubviews={false}
+                initialNumToRender={6}
+                maxToRenderPerBatch={6}
+                windowSize={7}
                 contentContainerStyle={{
                     paddingHorizontal: scale(14),
-                    paddingBottom: verticalScale(30)
+                    paddingBottom: verticalScale(30),
+                    flexGrow: 1
                 }}
             />
         </SafeAreaView>

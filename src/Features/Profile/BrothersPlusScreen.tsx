@@ -497,8 +497,7 @@ export default function BrothersPlusScreen(){
                                                 marginTop: verticalScale(4)
                                             }}
                                         >
-                                            Upgrade your access to unlock advanced rider features and
-                                            insights.
+                                            Upgrade your access to unlock advanced rider features and insights.
                                         </Text>
                                     </View>
                                 </View>

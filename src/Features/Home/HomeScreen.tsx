@@ -167,7 +167,6 @@ export default function HomeScreen() {
             }
 
             const profile = res.data.data
-            console.log(profile)
             const currentUser = useAuthStore.getState().user
 
             useAuthStore
@@ -480,7 +479,7 @@ export default function HomeScreen() {
 
             const res = await getPopularRestaurants()
 
-            //console.log("Popular restaurants response:", res.data)
+            console.log("Popular restaurants response:", res.data)
 
             if (!res.data.success) {
                 showToast(res.data.message || "Unable to fetch popular restaurants", "warning")
@@ -644,16 +643,16 @@ export default function HomeScreen() {
                 measureApi(
                     "Popular Restaurants",
                     () => fetchPopularRestaurants()
-                ),
-                measureApi(
-                    "Popular Menu",
-                    () => fetchPopularMenu()
                 )
             ])
 
             setLoadingHome(false)
 
             await Promise.allSettled([
+                measureApi(
+                    "Popular Menu",
+                    () => fetchPopularMenu()
+                ),
                 measureApi(
                     "Nearby Restaurants",
                     () => fetchNearbyRestaurants()
@@ -931,19 +930,16 @@ export default function HomeScreen() {
         showToast("Menu added to cart", "success")
     },[addToCart])
 
-    const handleFoodPress = useCallback(
-        (menuId: string) => {
-            preventDoublePress(() => {
-                router.push({
-                    pathname: "/food-details",
-                    params: {
-                        menuId
-                    }
-                })
+    const handleFoodPress = useCallback((menuId: string) => {
+        preventDoublePress(() => {
+            router.push({
+                pathname: "/food-details",
+                params: {
+                    menuId
+                }
             })
-        },
-        [preventDoublePress, router]
-    )
+        })
+    },[preventDoublePress, router])
 
     const renderPopularFood = useCallback(({ item }: { item: MenuItem }) => {
         const isFavourite = menuItemIds.includes(item.id)
