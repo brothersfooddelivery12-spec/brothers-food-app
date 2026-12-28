@@ -794,3 +794,67 @@ export const SearchRestaurants = async (
 
     return response.data
 }
+
+export interface GlobalSearchRestaurant {
+    id: string
+    name: string
+    description: string
+    logo_url: string | null
+    cover_image_url: string | null
+    is_open: boolean
+    rating: string | null
+    latitude: number
+    longitude: number
+    opening_time: string
+    closing_time: string
+    distance: string | null
+    estimated_time_minutes: number | null
+    delivery_fee: string | null
+}
+
+export interface GlobalSearchMenuRestaurant {
+    id: string
+    restaurantName: string
+    restaurantLogoUrl: string
+    deliveryFee: number
+    isOpen: boolean
+}
+
+export interface GlobalSearchMenuItem {
+    id: string
+    imageUrl: string
+    name: string
+    description: string
+    price: number
+    preparationTime: number
+    isAvailable: boolean
+    isVeg: boolean
+    rating: number
+    isFavourite: boolean
+}
+
+export interface GlobalSearchMenu {
+    restaurant: GlobalSearchMenuRestaurant
+    item: GlobalSearchMenuItem
+}
+
+export interface GlobalSearchResponse {
+    restaurant: GlobalSearchRestaurant[]
+    menu: GlobalSearchMenu[]
+}
+
+export const Search = async (
+    query: string,
+    limit: number = 20,
+    offset: number = 0
+) => {
+    const response = await api.get('/search', {
+        params: {
+            query,
+            limit,
+            offset
+        }
+    })
+
+    return response.data
+}

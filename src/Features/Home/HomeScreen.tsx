@@ -77,6 +77,7 @@ export default function HomeScreen() {
     const [headerHeight, setHeaderHeight] = useState(0)
     const [showBackToTop, setShowBackToTop] = useState(false)
 
+    const favouriteRequestRef = useRef<string[]>([])
     const listRef = useRef<FlatList>(null)
     const previousScrollY = useRef(0)
     const backToTopVisibleRef = useRef(false)
@@ -479,7 +480,7 @@ export default function HomeScreen() {
 
             const res = await getPopularRestaurants()
 
-            console.log("Popular restaurants response:", res.data)
+            //console.log("Popular restaurants response:", res.data)
 
             if (!res.data.success) {
                 showToast(res.data.message || "Unable to fetch popular restaurants", "warning")
@@ -797,6 +798,10 @@ export default function HomeScreen() {
     const {restaurantIds, addRestaurant, removeRestaurant} = useFavouriteStore()
 
     const handleFavouritePress = useCallback(async (id: string) => {
+        if (favouriteRequestRef.current.includes(id)) return
+
+        favouriteRequestRef.current.push(id)
+
         const isFavourite = useFavouriteStore.getState().restaurantIds.includes(id)
 
         if (isFavourite) {
@@ -810,34 +815,32 @@ export default function HomeScreen() {
                 ? await removeRestaurantFromFavorites(id)
                 : await addRestaurantToFavorites(id)
 
-            console.log("Favourite response:", res.data)
-
             if (!res.data.success) {
-                if (isFavourite) {
-                    addRestaurant(id)
-                } else {
-                    removeRestaurant(id)
-                }
+                if (isFavourite) addRestaurant(id)
+                else removeRestaurant(id)
 
                 showToast(res.data.message || "Unable to update favourite.", "info")
-
                 return
             }
 
-            showToast(isFavourite
-                ? "Removed from favourites."
-                : "Added to favourites.", "success"
+            showToast(
+                isFavourite
+                    ? "Removed from favourites."
+                    : "Added to favourites.",
+                "success"
             )
         } catch (error: any) {
-            console.log("Favourite error:", error)
+            if (isFavourite) addRestaurant(id)
+            else removeRestaurant(id)
 
-            if (isFavourite) {
-                addRestaurant(id)
-            } else {
-                removeRestaurant(id)
-            }
-
-            showToast(error?.message || "Unable to update favourite.", "info")
+            showToast(
+                error?.response?.data?.message ||
+                error?.message ||
+                "Unable to update favourite.",
+                "info"
+            )
+        } finally {
+            favouriteRequestRef.current = favouriteRequestRef.current.filter(itemId => itemId !== id)
         }
     }, [addRestaurant, removeRestaurant])
  

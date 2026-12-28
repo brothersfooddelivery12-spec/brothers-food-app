@@ -1,11 +1,12 @@
 import BackArrowIcon from "@/assets/icon/ArrowLeft.svg"
 import LocationIcon from "@/assets/icon/LocationIcon3.svg"
 import SearchIcon from '@/assets/icon/SearchFilledIcon.svg'
-import RestaurantCard from "@/components/RestaurantCard"
+import RestaurantCard, { Restaurants } from "@/components/RestaurantCard"
 import SearchBar from "@/components/SearchBar"
 import { restaurants } from "@/constant/RestaurantData"
-import { RestaurantSearchData } from "@/constant/RestaurantSearchData"
-import { RestaurantSearchResult, SearchRestaurants } from "@/Services/api-service"
+import { PopularRestaurant, SearchRestaurants } from "@/Services/api-service"
+import { addRestaurantToFavorites, removeRestaurantFromFavorites } from "@/Services/favorite-service"
+import { useFavouriteStore } from "@/Stores/favourite-store"
 import { hexToRgba } from "@/utils/hexToRgba"
 import { Image } from "expo-image"
 import { router } from "expo-router"
@@ -16,7 +17,7 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { moderateScale, scale, verticalScale } from "react-native-size-matters"
 import { useToast } from "../hook/ToastContext"
 import { useAppTheme } from "../hook/use-app-theme"
-import RestaurantSearchCard from "./Components/RestaurantSearchCard"
+import { usePreventDoublePress } from "../hook/usePreventDoublePress"
 
 const RECENTLY_VIEWED = [
     {
@@ -62,19 +63,22 @@ const PAGE_SIZE = 20
 export default function RestaurantSearchScreen() {
     const { COLORS, isDark } = useAppTheme()
     const {showToast} = useToast()
+    const preventDoublePress = usePreventDoublePress()
 
-    const [restaurantResults, setRestaurantResults] = useState<RestaurantSearchResult[]>([])
+    const [restaurantResults, setRestaurantResults] = useState<Restaurants[]>([])
     const [searchLoading, setSearchLoading] = useState(false)
     const [loadingMore, setLoadingMore] = useState(false)
     const [searchError, setSearchError] = useState(false)
     const [retryCount, setRetryCount] = useState(0)
+    const [listHeight, setListHeight] = useState(0)
+    const [search, setsearch] = useState("")
+    const [debouncedSearch, setDebouncedSearch] = useState("")
 
     const searchOffsetRef = useRef(0)
+    const favouriteRequestRef = useRef<string[]>([])
     const searchHasMoreRef = useRef(true)
     const searchRequestInProgressRef = useRef(false)
     const searchRequestIdRef = useRef(0)
-    const [search, setsearch] = useState("")
-    const [debouncedSearch, setDebouncedSearch] = useState("")
 
     const fetchRestaurants = useCallback(async (
         query: string,
@@ -129,24 +133,42 @@ export default function RestaurantSearchScreen() {
                 return
             }
 
-            const newItems: RestaurantSearchResult[] = response
+            const newItems: PopularRestaurant[] = response
+
+            const mappedRestaurants: Restaurants[] = newItems.map((item) => ({
+                    id: item.id,
+                    name: item.name,
+                    imageUrl: item.cover_image_url ||
+                        item.logo_url || null,
+                    cuisines: item.description ?? "",
+                    rating: Number(item.rating) || 0,
+                    deliveryFee: item.delivery_fee != null
+                        ? Number(item.delivery_fee)
+                        : null,
+                    deliveryTime: item.estimated_time_minutes ?? null,
+                    distance: item.distance != null
+                        ? `${item.distance} km`
+                        : null,
+                    discount: item.discount ?? null,
+                    priceForTwo: item.price_for_two ?? null,
+                    openingTime: item.opening_time,
+                    closingTime: item.closing_time,
+                    isOpen: item.is_open
+                })
+            )
 
             setRestaurantResults(prev =>
-                reset ? newItems : [...prev, ...newItems]
+                reset ? mappedRestaurants : [...prev, ...mappedRestaurants]
             )
 
             searchOffsetRef.current = offset + newItems.length
             searchHasMoreRef.current = newItems.length === PAGE_SIZE
 
             setSearchError(false)
-
         } catch (error: any) {
             if (requestId !== searchRequestIdRef.current) return
 
-            console.log(
-                "Search Restaurants Error:",
-                error?.response?.data ?? error
-            )
+            console.log("Search Restaurants Error:", error?.response?.data ?? error)
 
             if (reset) setSearchError(true)
 
@@ -217,55 +239,95 @@ export default function RestaurantSearchScreen() {
         fetchRestaurants
     ])
 
-    const handleRestaurantPress = useCallback(
-        (restaurant: any) => {
-            console.log("Restaurant:", restaurant.name)
-        }, []
-    )
+    const handleRestaurantPress = useCallback((restaurantId: string, isOpen: boolean) => {
+        // if (!isOpen) {
+        //     showToast("Restaurant is currently closed", "info")
 
-    const handleFavouritePress = useCallback(
-        (restaurant: any) => {
-            console.log("Favourite:", restaurant.name)
-        }, []
-    )
+        //     return
+        // }
 
-    const handleFoodPress = useCallback(
-        (item: any) => {
-            console.log("Food:", item.name)
-        }, []
-    )
+        preventDoublePress(() => {
+            router.push({
+                pathname: "/restaurant-details",
+                params: {
+                    restaurantId: restaurantId
+                }
+            })
+        })
+    }, [preventDoublePress, router])
 
-    const handleAddPress = useCallback(
-        (item: any) => {
-            console.log("Add:", item.name)
-        }, []
-    )
+    const {restaurantIds, addRestaurant, removeRestaurant} = useFavouriteStore()
 
-    const renderRestaurantSearchCard =
-        useCallback(({item}: {item: any}) => (
-                <RestaurantSearchCard
-                    {...item}
+    const handleFavouritePress = useCallback(async (id: string) => {
+        if (favouriteRequestRef.current.includes(id)) return
+
+        favouriteRequestRef.current.push(id)
+
+        const isFavourite = useFavouriteStore.getState().restaurantIds.includes(id)
+
+        if (isFavourite) {
+            removeRestaurant(id)
+        } else {
+            addRestaurant(id)
+        }
+
+        try {
+            const res = isFavourite
+                ? await removeRestaurantFromFavorites(id)
+                : await addRestaurantToFavorites(id)
+
+            if (!res.data.success) {
+                if (isFavourite) addRestaurant(id)
+                else removeRestaurant(id)
+
+                showToast(res.data.message || "Unable to update favourite.", "info")
+                return
+            }
+
+            showToast(
+                isFavourite
+                    ? "Removed from favourites."
+                    : "Added to favourites.",
+                "success"
+            )
+        } catch (error: any) {
+            if (isFavourite) addRestaurant(id)
+            else removeRestaurant(id)
+
+            showToast(
+                error?.response?.data?.message ||
+                error?.message ||
+                "Unable to update favourite.",
+                "info"
+            )
+        } finally {
+            favouriteRequestRef.current = favouriteRequestRef.current.filter(itemId => itemId !== id)
+        }
+    }, [addRestaurant, removeRestaurant])
+
+    const renderRestaurantSearchCard = useCallback(
+        ({ item: restaurant }: { item: Restaurants }) => {
+            const isFavourite = restaurantIds.includes(restaurant.id)
+
+            return (
+                <RestaurantCard
+                    restaurant={restaurant}
+                    isFavourite={isFavourite}
                     onPress={() =>
-                        handleRestaurantPress(item)
+                        handleRestaurantPress(restaurant.id, restaurant.isOpen)
                     }
                     onFavouritePress={() =>
-                        handleFavouritePress(item)
-                    }
-                    onFoodPress={(food) =>
-                        handleFoodPress(food)
-                    }
-                    onAddPress={(food) =>
-                        handleAddPress(food)
+                        handleFavouritePress(restaurant.id)
                     }
                 />
-            ),
-            [
-                handleRestaurantPress,
-                handleFavouritePress,
-                handleFoodPress,
-                handleAddPress,
-            ]
-        )
+            )
+        },
+        [
+            restaurantIds,
+            handleRestaurantPress,
+            handleFavouritePress
+        ]
+    )
 
     const renderResultsHeader = useCallback(() => (
         <View>
@@ -277,7 +339,7 @@ export default function RestaurantSearchScreen() {
                     marginTop: verticalScale(2)
                 }}
             >
-                Restaurants matching "{debouncedSearch}"
+                Restaurants matching {debouncedSearch}
             </Text>
 
             <Text
@@ -296,13 +358,19 @@ export default function RestaurantSearchScreen() {
         restaurantResults.length
     ])
 
+    const emptyStateContainerStyle = {
+        width: "100%" as const,
+        minHeight: Math.max(0, listHeight - verticalScale(30)),
+        flexGrow: 1,
+        alignItems: "center" as const,
+        justifyContent: "center" as const,
+        paddingVertical: verticalScale(20)
+    }
+
     const renderEmpty = useCallback(() => {
         if (!debouncedSearch.trim()) {
             return (
-                <View
-                    className="flex-1 items-center justify-center"
-                    style={{ paddingVertical: verticalScale(20) }}
-                >
+                <View style={emptyStateContainerStyle}>
                     <View
                         className="items-center justify-center mx-2"
                         style={{
@@ -359,7 +427,7 @@ export default function RestaurantSearchScreen() {
 
         if (searchLoading) {
             return (
-                <View className="flex-1 items-center justify-center">
+                <View style={emptyStateContainerStyle}>
                     <LottieView
                         source={
                             isDark
@@ -379,10 +447,7 @@ export default function RestaurantSearchScreen() {
 
         if (searchError) {
             return (
-                <View
-                    className="flex-1 items-center justify-center"
-                    style={{ paddingVertical: verticalScale(20) }}
-                >
+                <View style={emptyStateContainerStyle}>
                     <View
                         className="items-center justify-center mx-2"
                         style={{
@@ -460,10 +525,7 @@ export default function RestaurantSearchScreen() {
         }
 
         return (
-            <View
-                className="flex-1 items-center justify-center"
-                style={{ paddingVertical: verticalScale(20) }}
-            >
+            <View style={emptyStateContainerStyle}>
                 <View
                     className="items-center justify-center mx-2"
                     style={{
@@ -580,8 +642,8 @@ export default function RestaurantSearchScreen() {
                             <RestaurantCard
                                 key={restaurant.id}
                                 restaurant={restaurant}
-                                onPress={() => handleRestaurantPress(restaurant)}
-                                onFavouritePress={() => handleFavouritePress(restaurant)}
+                                onPress={() => {}}
+                                onFavouritePress={() => {}}
                             />
                         )
                     )}
@@ -803,18 +865,24 @@ export default function RestaurantSearchScreen() {
                         value={search}
                         onChangeText={setsearch}
                         placeholder="Search restaurant"
-                        onRightPress={() => {}}
+                        showClear
                     />
                 </View>
             </View>
 
             <FlatList
-                data={RestaurantSearchData}
+                data={restaurantResults}
+                onLayout={(event) => {
+                    setListHeight(event.nativeEvent.layout.height)
+                }}
                 nestedScrollEnabled
                 renderItem={renderRestaurantSearchCard}
                 keyExtractor={(item) => String(item.id)}
                 onEndReached={handleLoadMore}
                 onEndReachedThreshold={0.5}
+                ItemSeparatorComponent={() => (
+                    <View style={{ height: verticalScale(12) }} />
+                )}
                 ListHeaderComponent={renderResultsHeader}
                 ListFooterComponent={renderFooter}
                 ListEmptyComponent={renderEmpty}
