@@ -133,6 +133,7 @@ export default function LoginScreen() {
                 useAuthStore.getState().setUser({
                     id: authData.user.id,
                     name: authData.user.name,
+                    dateOfBirth: authData.user.dob,
                     email: authData.user.email,
                     phone: authData.user.phone,
                     role: authData.user.role,

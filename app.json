@@ -58,7 +58,14 @@
         }
       ],
       "expo-image",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Brothers Food Delivery to access your photos.",
+          "cameraPermission": "Allow Brothers Food Delivery to take your profile photo."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

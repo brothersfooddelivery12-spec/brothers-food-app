@@ -57,8 +57,12 @@ export const getUserProfile = () => {
     return api.get("/user/me")
 }
 
-export const editUserProfile = (req: EditUserRequest) => {
-    return api.patch("/user/edit-user", req)
+export const editUserProfile = (req: FormData) => {
+    return api.patch("/user/edit-user", req, {
+        headers: {
+            "Content-Type": "multipart/form-data"
+        }
+    })
 }
 
 export interface Category {

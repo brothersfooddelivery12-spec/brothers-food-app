@@ -10,6 +10,7 @@ import CalendarPicker from '@/components/CalenderSheet'
 import GradientButton from '@/components/GradientButton'
 import ProfilePhotoPicker from "@/components/ProfilePhotoPicker"
 import { hexToRgba } from '@/utils/hexToRgba'
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator"
 import * as ImagePicker from "expo-image-picker"
 import { router } from "expo-router"
 import LottieView from 'lottie-react-native'
@@ -56,6 +57,7 @@ export default function EditProfileScreen(){
 
     const [loading, setLoading] = useState(false)
     const [profileImage, setProfileImage] = useState<string | undefined>(undefined)
+    const [imageUploading, setImageUploading] = useState(false)
     const [fullName, setFullName] = useState("")
     const [emailAddress, setEmailAddress] = useState("")
     const [mobileNumber, setMobileNumber] = useState("")
@@ -133,16 +135,94 @@ export default function EditProfileScreen(){
         return new Date(year, month - 1, day)
     }, [dateOfBirth])
 
-    const handlePickImage = async () => {
-        const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ["images"],
-            quality: 0.8,
-        })
-        
-        if (!result.canceled) {
-            setProfileImage(result.assets[0].uri)
+    const handlePickImage = useCallback(async () => {
+        if (imageUploading || loading) return
+
+        try {
+            const permission = await ImagePicker.requestMediaLibraryPermissionsAsync()
+
+            if (!permission.granted) {
+                showToast("Photo library permission is required", "warning")
+                return
+            }
+
+            const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ["images"],
+                allowsEditing: true,
+                aspect: [1, 1],
+                quality: 1
+            })
+
+            if (result.canceled) return
+
+            const asset = result.assets[0]
+
+            if (!asset.mimeType || ![
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ].includes(asset.mimeType)) {
+                showToast("Please select a JPG, PNG or WEBP image", "info")
+                return
+            }
+
+            if (asset.fileSize && asset.fileSize > 5 * 1024 * 1024) {
+                showToast("Profile photo must be smaller than 5 MB", "info")
+                return
+            }
+
+            const MAX_SIZE = 1024 * 1024
+            const dimensions = [512, 384, 256]
+            const qualities = [0.8, 0.65, 0.5, 0.35]
+
+            let compressedUri: string | null = null
+
+            for (const width of dimensions) {
+                for (const quality of qualities) {
+                    const context = ImageManipulator.manipulate(asset.uri)
+
+                    context.resize({ width })
+
+                    const image = await context.renderAsync()
+
+                    const compressedImage = await image.saveAsync({
+                        format: SaveFormat.JPEG,
+                        compress: quality
+                    })
+
+                    const response = await fetch(compressedImage.uri)
+                    const blob = await response.blob()
+
+                    console.log(`Compression (${width}px, ${quality}):`, (blob.size / 1024).toFixed(2), "KB")
+
+                    if (blob.size <= MAX_SIZE) {
+                        compressedUri = compressedImage.uri
+                        break
+                    }
+                }
+
+                if (compressedUri) break
+            }
+
+            if (!compressedUri) {
+                showToast("Unable to compress image below 1 MB", "warning")
+                return
+            }
+
+            const finalResponse = await fetch(compressedUri)
+            const finalBlob = await finalResponse.blob()
+
+            console.log("Final Image Size:", (finalBlob.size / 1024).toFixed(2), "KB")
+
+            setProfileImage(compressedUri)
+
+            //showToast("Profile photo compressed successfully", "success")
+        } catch (error: any) {
+            console.log("Profile Image Error:", error?.message)
+
+            showToast(error?.message || "Unable to process profile photo", "warning")
         }
-    }
+    }, [imageUploading, loading, showToast])
 
     const handleUpdateProfile = async () => {
         if (loading) return
@@ -180,26 +260,33 @@ export default function EditProfileScreen(){
 
         try {
             setLoading(true)
+            const formData = new FormData()
 
-            const profileRes = await editUserProfile({
-                name: trimmedName,
+            formData.append("name", trimmedName)
 
-                ...(trimmedEmail && {
-                    email: trimmedEmail
-                }),
+            if (trimmedEmail) {
+                formData.append("email", trimmedEmail)
+            }
 
-                ...(trimmedPhone && {
-                    phone: trimmedPhone
-                }),
+            if (trimmedPhone) {
+                formData.append("phone", trimmedPhone)
+            }
 
-                ...(!user?.dateOfBirth && dateOfBirth && {
-                    dob: dateOfBirth
-                }),
+            if (!user?.dateOfBirth && dateOfBirth) {
+                formData.append("dob", dateOfBirth)
+            }
 
-                ...(profileImage && profileImage.startsWith("http") && {
-                    picture_url: profileImage
-                })
-            })
+            if (profileImage && profileImage !== user?.profileImage) {
+                formData.append("image", {
+                    uri: profileImage,
+                    name: `profile-${Date.now()}.jpg`,
+                    type: "image/jpeg"
+                } as any)
+            }
+
+            console.log("Profile Request:", formData)
+
+            const profileRes = await editUserProfile(formData)
 
             console.log("Edit profile response:", profileRes.data)
 
@@ -372,7 +459,7 @@ export default function EditProfileScreen(){
                     bottomOffset={30}
                     extraKeyboardSpace={20}
                 >
-                    <ProfilePhotoPicker imageUri={profileImage} onPress={handlePickImage} />
+                    <ProfilePhotoPicker imageUri={profileImage} onPress={handlePickImage} uploading={imageUploading} />
 
                     <Text
                         className="font-medium self-start"
